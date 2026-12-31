@@ -1,0 +1,24 @@
+<section lang="en">
+<h2>Database health</h2>
+{% if failure %}<p role="alert">{{failure}}</p>{% endif %}
+{% if counts %}<p>SQLite integrity and foreign keys passed · {{free}} MiB free {% if low %}<strong>Low disk space</strong>{% endif %}</p>
+<p>{% for key,value in counts.items %}{{key}} · {{value}} &nbsp; {% endfor %}</p>
+<a href="/recovery">Run checks again</a> · <a href="/feed">Startup diagnostics</a>
+{% endif %}
+</section>
+<section lang="en"><h2>Local backups</h2>
+<p>Desktop checks on startup and hourly while running. Keeps seven daily snapshots plus manual and safety copies. Stored in %LOCALAPPDATA%&#92;Nexus&#92;NexusBackups. Protect this folder and keep a separate offline copy.</p>
+<p>Includes database records, portfolio, payments and timers. Excludes models, browser settings and application files.</p>
+{% if request.GET.done == "backup" %}<p role="status">Manual backup created.</p>{% elif request.GET.done == "cancel" %}<p role="status">Restore cancelled.</p>{% endif %}
+{% if verified %}<p role="status">Checksum, schema and database checks passed · {{verified.deal}} deals · {{verified.event}} events</p>{% endif %}
+<form method="post">{% csrf_token %}<button name="action" value="backup">Create backup</button></form>
+{% if pending %}<h3>Restore scheduled</h3><p style="overflow-wrap:anywhere">{{pending}}</p>
+<p>Stop Nexus with Ctrl+C and reopen the current desktop shortcut. A safety backup will be made first. Check any running timers after recovery.</p>
+<form method="post">{% csrf_token %}<button name="action" value="cancel_restore">Cancel restore</button></form>{% endif %}
+{% for c in copies %}<hr><strong>{{c.label}} · {{c.stamp}}</strong> · {{c.size}} bytes
+<form method="post">{% csrf_token %}<input type="hidden" name="copy" value="{{c.name}}"><button name="action" value="verify">Verify copy</button></form>
+{% if not pending %}<details><summary>Restore this copy</summary><form method="post">{% csrf_token %}<input type="hidden" name="copy" value="{{c.name}}">
+<label><input type="checkbox" required name="confirm"> Replace the entire database at next launch. Newer changes will remain only in a safety backup.</label>
+<button name="action" value="restore">Schedule restore</button></form></details>{% endif %}
+{% empty %}No snapshots found.{% endfor %}</section>
+<section lang="en"><h2>Recent activity</h2>{% for line in recent %}<p>{{line}}</p>{% endfor %}</section>

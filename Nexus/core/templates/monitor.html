@@ -1,0 +1,23 @@
+<section data-module="monitor" data-title="AI и события" id="monitor31"><div class="cols" id="live31">{% include 'pulse.html' %}</div>
+<div class="row"><button type="button" id="toggle31" aria-pressed="true">Приостановить обновление</button><small id="status31">Обновление каждые 15 секунд</small></div></section>
+<script>
+(()=>{
+const panel=document.getElementById('live31'),btn=document.getElementById('toggle31'),note=document.getElementById('status31');
+let enabled=true,waiting=false;
+async function refresh(){
+ if(!enabled||waiting||document.hidden||!panel.offsetWidth||panel.contains(document.activeElement))return;
+ waiting=true;
+ try{
+ const r=await fetch('/pulse/live',{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(8000)});
+ if(!r.ok)throw Error();
+ const html=await r.text();
+ if(!enabled||panel.contains(document.activeElement))return;
+ const top=panel.querySelector('.stream31').scrollTop;
+ panel.innerHTML=html;panel.querySelector('.stream31').scrollTop=top;
+ note.textContent='Обновлено · '+new Date().toLocaleTimeString()
+ }catch{note.textContent='Обновление недоступно. Сохранён предыдущий снимок.'}finally{waiting=false}
+}
+btn.onclick=()=>{enabled=!enabled;btn.setAttribute('aria-pressed',enabled);btn.textContent=enabled?'Приостановить обновление':'Возобновить обновление';note.textContent=enabled?'Загрузка…':'На паузе';refresh()};
+setInterval(refresh,15000)
+})();
+</script>

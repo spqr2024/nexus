@@ -1,0 +1,58 @@
+<style>
+#strategy .tiles strong{font-size:clamp(16px,2vw,24px);overflow-wrap:anywhere}
+#strategy .tiles>div{padding:16px}
+#strategy .tiles small{display:block}
+#strategy .period{display:flex;flex-wrap:wrap;justify-content:space-between;border-top:1px solid var(--edge);padding:12px 0;gap:8px}
+#strategy .advice{background:var(--tint);border-left:4px solid var(--accent)}
+#strategy .channels{overflow:auto}
+#strategy table{min-width:580px;width:100%;border-collapse:collapse}
+#strategy td,#strategy th{white-space:nowrap;padding:12px;text-align:right;border-bottom:1px solid var(--edge)}
+#strategy tr>*:first-child{text-align:left}
+#strategy .negative{color:var(--ink);font-weight:750}
+</style>
+<div id="strategy">
+{% if target_error %}<section role="alert">Invalid goal. Showing the default of USD 2,000.</section>{% endif %}
+<section><form class="row" method="get">
+<label>30-day net goal in USD<input type="number" min="1" max="9999999" name="target" required value="{{plan.goal}}"></label>
+<button>Update plan</button><a href="?target=1000">$1,000</a><a href="?target=2000">$2,000</a></form>
+<p class="muted"><span>Last 90 complete days</span> · {{plan.start|date:"Y-m-d"}} — {{plan.end|date:"Y-m-d"}} · Kyiv</p></section>
+<div class="tiles">
+<div><small>30-day goal</small><strong>$ {{plan.goal}}</strong></div>
+<div><small>Net forecast</small><strong id="forecast">{% if plan.baseline != None %}$ {{plan.baseline|floatformat:2}}{% else %}—{% endif %}</strong></div>
+<div><small>Projected gap</small><strong>{% if plan.gap != None %}$ {{plan.gap|floatformat:2}}{% else %}—{% endif %}</strong></div>
+<div><small>Extra net per week</small><strong>{% if plan.weekly != None %}$ {{plan.weekly|floatformat:2}}{% else %}—{% endif %}</strong></div>
+</div>
+<div class="cols">
+<section><h2>Cash outlook</h2>
+{% if plan.baseline == None %}<p role="status">Log USD transactions in at least two periods to see a forecast.</p>
+{% else %}<p><span>Next 30 days through</span> {{plan.until|date:"Y-m-d"}}</p>
+<p><span>Historical range</span> · USD {{plan.low|floatformat:2}} — {{plan.high|floatformat:2}}</p>{% endif %}
+{% for p in plan.periods %}<div class="period"><span>{{p.start|date:"Y-m-d"}} – {{p.end|date:"Y-m-d"}}</span>
+<b>{% if p.count %}USD {{p.net|floatformat:2}}{% else %}No entries{% endif %}</b></div>{% endfor %}
+<p class="muted">Mean of three 30-day periods. Empty periods count as zero. USD receipts minus expenses before tax. This is a scenario, not guaranteed income.</p>
+{% if plan.currencies %}<p><span>Excluded currencies</span> · {{plan.currencies|join:", "}}</p>{% endif %}
+<a href="/finance">Time &amp; earnings →</a></section>
+<section class="advice"><h2>Recommended next step</h2>
+<p><b>{{plan.advice}}</b></p>
+{% if plan.leader %}<p><span>Most paid deals among sources with at least five submissions</span> · <b data-raw>{{plan.leader.name}} ({{plan.leader.paid}}/{{plan.leader.sent}})</b></p><p>Check your hourly return on this source before increasing submissions.</p>{% endif %}
+{% if plan.gap == 0 %}<p>The current pace covers your goal.</p>{% elif plan.gap %}
+<label>Expected net per additional project in USD<input id="perProject" type="number" min="1" max="9999999" step="1" value="250"></label>
+<p><span>Additional projects needed</span> · <b id="needed" aria-live="polite"></b></p>
+<script>
+(()=>{const price=document.querySelector('#perProject'),out=document.querySelector('#needed');
+function refresh(){const v=price.valueAsNumber;out.textContent=v>0&&price.validity.valid?Math.ceil({{plan.gap_cents}}/(100*v)):'—'}
+price.oninput=refresh;refresh()})();
+</script>
+{% endif %}
+<p><a href="/overview">Order center</a> · <a href="/crm">Pipeline</a> · <a href="/sources#smart">Smart search</a></p>
+</section></div>
+<section><h2>Proposal performance</h2>
+<div class="tiles">{% with t=plan.totals %}
+<div><small>Submitted</small><strong>{{t.sent}}</strong></div>
+<div><small>Response rate</small><strong>{{t.replied_pct}}</strong></div>
+<div><small>Win rate</small><strong>{{t.won_pct}}</strong></div>
+<div><small>Payment rate</small><strong>{{t.paid_pct}}</strong></div>{% endwith %}</div>
+<div class="channels"><table><thead><tr><th>Source</th><th>Submitted</th><th>Replies</th><th>Won</th><th>Lost</th><th>With receipts</th></tr></thead>
+<tbody>{% for r in plan.sources %}<tr><th>{{r.name}}</th><td>{{r.sent}}</td><td>{{r.replied}} · {{r.replied_pct}}</td><td>{{r.won}} · {{r.won_pct}}</td><td>{{r.lost}}</td><td>{{r.paid}} · {{r.paid_pct}}</td></tr>{% empty %}<tr><td colspan="6">No recorded submissions in this period.</td></tr>{% endfor %}</tbody></table></div>
+<p class="muted">Linked deals count once under the first submission source. Negotiations and wins imply a reply. Only actual receipts in any currency count as payments. Recent submissions may still be pending.</p>
+</section></div>

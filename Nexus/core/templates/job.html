@@ -1,0 +1,55 @@
+<a href="/">← Лента</a><h1>№ {{d.pk}} · {{d.title}}</h1>
+{% if stale %}<section role="alert">Payment history changed. Nothing was added. Check the latest entries before trying again.</section>{% endif %}
+{% if clock_busy %}<section role="alert">Stop the active timer before adding time for today. Nothing was added.</section>{% endif %}
+{% if duplicate %}<section role="alert">Duplicate blocked. Check this deal and its history.</section>{% endif %}
+{% if already_sent %}<section role="alert">A manual submission was already recorded for this deal or a linked deal. Check before contacting the client again.</section>{% endif %}
+<section id="plan71"><h2>План и факт · {{work71.minutes}} мин</h2>
+{% if request.GET.changed71 %}<p role="alert">Оценка изменилась. Проверьте данные.</p>{% endif %}
+{% if work71.mixed %}<p>Несколько валют. Единая ставка не рассчитывается.</p>{% else %}<p>Факт до налогов · {{work71.net|default:'—'}} {{work71.unit}} · {{work71.rate|default:'—'}} {{work71.unit}}/ч</p>{% endif %}
+{% if work71.plan %}<p>План после затрат · {{work71.plan.net}} {{work71.plan.unit}} · {{work71.plan.lo}}–{{work71.plan.hi}} {{work71.plan.unit}}/ч · разница сумм (факт − план) {{work71.delta|default:'—'}}</p>{% endif %}
+<details><summary>Изменить оценку сделки</summary><form class="row" method="post">{% include 'id.html' %}<input type="hidden" name="prior71" value="{{prior71}}">
+<label>Цена<input name="price" type="number" required min="0" step=".01" value="{{d.estimate.price}}"></label>
+<label>Затраты и комиссии<input name="cost" type="number" min="0" step=".01" required value="{{d.estimate.cost|default:'0'}}"></label>
+<label>Валюта<input required name="currency" pattern="[a-zA-Z]{3}" value="{{d.estimate.currency}}"></label>
+<label>От, ч<input name="low" type="number" min=".01" step=".01" required value="{{d.estimate.low}}"></label>
+<label>До, ч<input name="high" type="number" min=".01" step=".01" required value="{{d.estimate.high}}"></label>
+<button name="action" value="plan71">Сохранить оценку</button></form></details></section>
+<section id="check61"><h2>Подзадачи · {{d.done61}}/{{d.steps|length}} · {{d.percent61}}%</h2>
+{% if request.GET.conflict61 %}<p role="alert">Список изменён на другом устройстве. Проверьте актуальную версию.</p>{% endif %}
+<form method="post">{% include 'id.html' %}<input type="hidden" name="revision61" value="{{d.checkrev}}">
+<details {% if d.steps %}open{% endif %}><summary>Изменить список · до 12 пунктов. Очистите название для удаления.</summary>
+{% for t in d.slots61 %}<div class="row"><input style="width:22px;height:22px" type="checkbox" aria-label="Выполнено {{forloop.counter}}" name="c{{forloop.counter0}}" {% if t.done %}checked{% endif %}><input style="flex:1" name="t{{forloop.counter0}}" maxlength="90" value="{{t.title}}" placeholder="Подзадача {{forloop.counter}}"><input aria-label="Срок {{forloop.counter}}" type="date" min="2000-01-01" max="2100-12-31" name="d{{forloop.counter0}}" value="{{t.due}}"></div>{% endfor %}
+<button name="action" value="check61">Сохранить подзадачи</button></details></form></section>
+<section lang="en"><a href="/crm">Pipeline</a> · <a href="/clients">Clients</a> · {{d.client}} · {{d.stage}} <strong>{{d.alert}}</strong>
+<p>Cash balance before taxes {% for unit,value in d.net.items %} · {{value}} {{unit}}{% empty %} · No payments or costs recorded{% endfor %}</p>
+<form method="post" class="row">{% include 'id.html' %}
+<label>Next action<input name="next_step" maxlength="400" value="{{d.next_step}}"></label>
+<label>Follow-up<input type="date" name="follow" value="{{d.follow}}"></label>
+<label>Deadline<input type="date" name="deadline" value="{{d.deadline}}"></label>
+<button name="action" value="schedule_deal">Save schedule</button></form></section>
+<div id="time">{% include 'finance.html' %}</div>
+<div class="cols"><div>
+{% if j %}<section><div class="row space"><strong>{{j.src}} · {{j.status}}</strong>{% if j.data.url %}<a href="{{j.data.url}}" target="_blank" rel="noopener noreferrer">Оригинал {{j.src}} ↗</a>{% endif %}</div>
+<p>{{j.data.company|default:"Заказчик неизвестен"}} · {{j.data.kind}} · {{j.data.money}}</p><p>{{j.data.geo|default:"География неизвестна"}} {{j.data.zone}}</p>
+<small>Обнаружено {{j.first}} · проверено {{j.checked}}</small>
+<details><summary>Исходное описание</summary><div class="text">{{j.data.body}}</div></details>
+{% if j.src == 'Himalayas' %}<form method="post">{% include 'id.html' %}<button name="action" value="check">Проверить актуальность</button></form>{% endif %}</section>
+<section><h2>Nexus &nbsp; <span class="tag r{{j.rank}}">{{j.label}} · {{j.score}}/100</span></h2><p>{{j.reason}}</p><p>Полнота факторов {{j.cover}}%</p>{% for t in j.detail %}<div>{{t}}</div>{% endfor %}</section>
+{% if j.data.kind == 'Проект' or j.data.kind == 'Контракт' %}<details><summary>Расчёт фиксированной цены</summary><p>Включите переговоры, тестирование, выпуск и поддержку.</p><form method="post">{% include 'id.html' %}<div class="cols">
+<label>Цена<input required name="price" value="{{d.estimate.price}}"></label><label>Валюта ISO<input name="currency" required value="{% firstof d.estimate.currency p.data.currency '' %}"></label><label>От часов<input name="low" required value="{{d.estimate.low}}"></label><label>До часов<input required name="high" value="{{d.estimate.high}}"></label><label>Комиссии и расходы<input name="cost" value="{{d.estimate.cost}}"></label>
+{% for k,v,t in factors %}<label>{{v}} <select name="{{k}}"><option value="">Неизвестно</option><option value="1" {% if t == '1' %}selected{% endif %}>Да</option><option value="0" {% if t == '0' %}selected{% endif %}>Нет</option></select></label>{% endfor %}</div><button name="action" value="estimate">Пересчитать</button></form></details>{% endif %}
+{% if j.src in local %}<section><h2>Local AI · {{p.data.lang|default:"English"}}</h2>{% if j.src == 'Личное' %}<form method="post">{% include 'id.html' %}<button name="action" value="preview">Предпросмотр для эксперта</button></form>{% endif %}<form class="row" method="post">{% include 'id.html' %}<button name="action" value="analysis">Assess project & draft proposals</button><button name="action" value="index">В индекс</button></form>
+{% if j.ai.stale %}Analysis outdated · rerun before use{% elif j.ai %}{% with a=j.ai.result %}<hr><small>{{j.ai.model}} · {{j.ai.at}} · v{{j.ai.version}}</small>{% if a.segments > 1 %}{{a.segments}} sections · estimates apply to the first section only.{% endif %}{% if j.ai.clipped %}<p>Partial input. Check the full brief before sending.</p>{% endif %}
+{% if j.ai.version == 3 %}<h3>AI-assisted delivery · {{a.feasibility}}</h3><p>Complexity · {{a.complexity}}</p>
+<p>Suggested tools · {{a.tools}}</p><p>Human review · {{a.checks}}</p><h3>Delivery plan</h3><p>{{a.steps}}</p>
+{% if j.data.kind == 'Проект' or j.data.kind == 'Контракт' %}{% include 'quote.html' %}{% endif %}
+{% else %}<p>Previous assessment. Run again for updated proposals and delivery checks.</p>{% endif %}<h3>Original evidence</h3><p>{{a.evidence}}</p><h3>Scope</h3><p>{{a.goal}} {{a.requirements}}</p><p>Verified match · {{a.skill|default:"none"}}</p><p>{{a.rationale}}</p><h3>Gaps and risks</h3><p>{{a.gaps}} {{a.risks}}</p><p>{% if j.data.kind == "Проект" or j.data.kind == "Контракт" %}Estimated effort · {{a.low}}–{{a.high}} hours. Verify before quoting. {% endif %}{{a.assumptions}}</p><h3>Client questions</h3><p>{{a.questions}}</p>
+<h3>Short proposal</h3><p id="short">{{a.short}}</p><button type="button" onclick="choose('short')">Use draft</button><h3>Proposal with plan</h3><p id="plan">{{a.plan}}</p><button type="button" onclick="choose('plan')">Use draft</button>{% endwith %}{% endif %}</section>{% endif %}{% endif %}
+<section><h2>Proposal editor</h2><p>Verify every claim. Copying does not send anything.</p><form method="post">{% include 'id.html' %}<textarea id="draft" name="text" rows="9" aria-label="Отклик">{{last.text}}</textarea><br><div class="row"><button name="action" value="Версия">Save version</button><button type="button" onclick="navigator.clipboard.writeText(document.getElementById('draft').value).then(()=>this.textContent='Copied')">Copy</button><button name="action" value="Одобрено">Одобрить</button></div></form></section>
+<script>function choose(id){let el=document.getElementById('draft');if(!el.value||confirm(document.documentElement.lang==='en'?'Replace the text in the editor? Saved versions will be kept.':'Заменить текст в редакторе? Сохранённые версии останутся.')){el.value=document.getElementById(id).textContent;el.focus()}}</script>
+</div><div><section><h2>Сделка</h2><p>Save your final proposal version before marking it sent manually. Nexus records that version in history. Paid is a status only. Record payments separately.</p><form method="post">{% include 'id.html' %}<select name="stage" aria-label="Этап">{% for s in stages %}<option {% if d.stage == s %}selected{% endif %}>{{s}}</option>{% endfor %}</select> <button name="action" value="stage">Отметить</button></form>
+<form method="post">{% include 'id.html' %}<label>Клиент · своя метка<input name="client" value="{{d.client}}"></label><button name="action" value="client">Сохранить клиента</button></form>
+<hr><form method="post">{% include 'id.html' %}<textarea name="text" placeholder="Собственные записи без копии объявления" required></textarea><br><button name="action" value="Заметка">Заметка</button> <button name="action" value="Эксперт">Мнение эксперта</button></form></section>
+<details><summary>Платёж или расход</summary><form method="post">{% include 'id.html' %}<input type="hidden" name="revision" value="{{revision}}"><label>Сумма<input name="amount" required></label><label>Код валюты<input name="currency" required></label><button name="action" value="Поступление">Поступление</button> <button name="action" value="Расход">Расход</button></form></details>
+<details><summary>Группировка {% if d.group %}· {{d.group|slice:":6"}}{% endif %}</summary>{% for i in similar %}<p>Возможно совпадение <a href="/job/{{i.deal_id}}">№ {{i.deal_id}} {{i.src}}</a></p>{% endfor %}<form method="post">{% include 'id.html' %}<label>№ сделки с другой площадки, пусто для отвязки<input name="target"></label><button name="action" value="group">Подтвердить</button></form></details>
+<section><h2>История</h2>{% for e in events %}<hr><small>{{e.at}} · {{e.kind}}</small><div class="text">{{e.text}}{% if e.currency %}{{e.amount}} {{e.currency}}{% endif %}</div>{% empty %}Нет событий{% endfor %}</section></div></div>

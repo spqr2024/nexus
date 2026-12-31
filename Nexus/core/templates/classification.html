@@ -1,0 +1,6 @@
+<details id="classification"><summary>Аналитика сделки · {% firstof channel j.src "Вручную" %} · {{field31|default:"Без категории"}}</summary>
+<form method="post" class="row">{% include 'id.html' %}
+{% if manual_channel %}<label>Площадка <select name="channel"><option value="">Вручную</option>{% for name in platforms %}<option {% if channel == name %}selected{% endif %}>{{name}}</option>{% endfor %}</select></label>{% endif %}
+<label>Специализация <select name="field"><option value="">Без категории</option>{% for name in fields31 %}<option {% if field31 == name %}selected{% endif %}>{{name}}</option>{% endfor %}</select></label>
+<button name="action" value="classify">Сохранить</button></form>
+<small>Метки применяются ко всей истории сделки. Для импортированных объявлений источник задаёт площадка.</small></details>

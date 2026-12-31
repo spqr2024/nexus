@@ -1,0 +1,440 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>Nexus · рабочее пространство</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#192947;font:15px/1.55 system-ui,sans-serif}a{color:#155bc0;text-decoration:none}a:hover{text-decoration:underline}nav{background:#112442;color:white;display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:14px max(3vw,calc(50vw - 595px))}nav strong{font-size:24px;letter-spacing:-1px;margin-right:23px}nav strong span{color:#62e3cc}nav a{padding:8px 11px;font-size:14px;color:#cbd8ee;border-radius:8px}nav a.on,nav a:hover{background:#2a4265;color:white}main{width:min(1180px,94%);margin:32px auto}h1,h2,h3,p{margin:0 0 12px}h1{font-size:31px;letter-spacing:-1px}h2{font-size:20px}section,article,details{background:white;border:1px solid #dfe5ed;border-radius:14px;padding:21px;margin-bottom:14px;overflow-wrap:anywhere}summary{cursor:pointer;font-weight:650}summary+*{margin-top:18px}input,select,textarea,button,.button{font:inherit;max-width:100%;padding:9px 13px;border:1px solid #cdd7e4;border-radius:8px;background:white;color:inherit}button,.button{background:#155bc0;color:white;cursor:pointer;border-color:transparent;font-weight:550;display:inline-block}button:hover,.button:hover{background:#10458e}textarea{width:100%;display:block;min-height:95px}label{display:block;font-size:14px;margin:7px 0}label>input:not([type=checkbox]){width:100%;display:block}small,.muted{font-size:13px;color:#546882}.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.row>*{margin:0}.grow{flex:1;min-width:170px}.cols{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}.cols>*{min-width:0}.line{display:grid;grid-template-columns:1.65fr .9fr 1fr;gap:22px;align-items:center;padding:18px 22px;margin-bottom:8px}.line a.title{color:#162f54;font-weight:680;font-size:17px}.tag{display:inline-block;background:#e2f7ef;color:#00604b;border-radius:6px;padding:3px 9px;font-weight:650;font-size:13px}.r1{background:#fff2d8;color:#895000}.r2{background:#eef0f4;color:#536075}.text{white-space:pre-wrap;overflow-wrap:anywhere}hr{border:none;border-top:1px solid #e4e9f1;margin:17px 0}.big{font-size:27px;font-weight:700}.space{justify-content:space-between}form+form{margin-top:13px}footer{color:#526680;margin:28px 0} @media(max-width:760px){.line,.cols{grid-template-columns:1fr;gap:9px}nav strong{width:100%}nav a{padding:6px}main{margin-top:16px}section,article,details{padding:15px}}
+</style>
+{% include 'design.html' %}
+{% include 'neon.html' %}{% include 'studio.html' %}<style>:root{--bg:#f3f6f9;--paper:#fff;--ink:#152637;--mut:#52677a;--edge:#dce4ea;--accent:#106953;--primary:#096d58;--green:#08704f;--tint:#def4eb;--warn:#9b5015;--warnbg:#fff0d8;--shadow:0 2px 5px #19294205}
+:root[data-theme=dark]{--bg:#0b1119;--paper:#131d29;--ink:#edf4fa;--mut:#a4b6c9;--edge:#283747;--accent:#11765f;--primary:#62e0bb;--green:#62e0bb;--tint:#153932;--warn:#ffc37d;--warnbg:#3b2d20;--shadow:none}
+body{font:15px/1.5 'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums}
+body nav,[data-theme=dark] body nav{background:var(--paper);padding:22px 14px 16px}
+body nav strong{font-size:21px;gap:9px;white-space:nowrap;margin:0 5px 14px}body nav strong small{margin:0;font-size:10px;letter-spacing:.6px}
+body nav a{font-size:14px;padding:9px 12px;border-radius:8px;font-weight:500}
+body nav a.on,[data-theme=dark] body nav a.on{background:var(--tint);color:var(--primary);box-shadow:none;font-weight:650}
+body nav>small{font-size:10px;letter-spacing:1.3px;margin:16px 12px 5px}
+body main{max-width:1620px}
+body header{padding:15px 0;gap:10px;margin-bottom:22px}
+body header .nxsearch{margin-right:auto}
+body h1{font-size:clamp(24px,2.1vw,32px);margin:0 0 17px;line-height:1.2;letter-spacing:-.8px}
+body :is(section,article,details,#nx .panel){border-radius:13px;box-shadow:var(--shadow)}
+body :is(input,button,select,textarea,.button){min-height:36px;font:inherit;font-size:14px}
+body input[type=checkbox],body input[type=radio]{min-height:0}
+body button:hover,body .button:hover{background:#0e604f;color:white}
+body :focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+body #nx .kpi{border-top:3px solid var(--primary)}body #nx .kpi .big{font-size:30px;font-weight:650}
+body #nx .kpi:nth-child(2){border-top-color:#79a9f8}body #nx .kpi:nth-child(3){border-top-color:#be9af9}body #nx .kpi:nth-child(4){border-top-color:#efac5f}
+.nxQuick{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.nxQuick a{border-radius:9px;padding:8px 13px;background:var(--paper);border:1px solid var(--edge);font-size:14px;color:var(--ink)}
+.nxQuick a:first-child{background:var(--tint);color:var(--primary);border-color:transparent}
+#pilot .bar,#pilot .headline{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+#pilot .tabs,#pilot .chips{display:flex;flex-wrap:wrap;gap:6px}
+#pilot .chips span{padding:4px 9px;border-radius:18px;font-size:13px}
+#pilot .hero{padding:20px;border-radius:14px;border:1px solid var(--edge);background:var(--paper);margin-bottom:18px}
+#pilot .hero strong{font-size:21px}#pilot .hero p{color:var(--mut)}
+#pilot .offer{display:grid;overflow-wrap:anywhere;border:1px solid var(--edge);background:var(--paper);margin:12px 0}
+#pilot .offer[hidden]{display:none}
+#pilot .offer h3 a{color:inherit}
+#pilot .decision{display:grid;min-width:0;gap:8px;align-content:start}
+#pilot .decision .go{text-align:center;padding:9px;border-radius:9px;color:white;font-weight:600}
+#pilot .offer[data-mark=yes]{border-left:4px solid var(--primary)}
+#pilot .offer[data-mark=maybe]{border-left:4px solid var(--warn)}
+#pilot .filters{align-items:end;flex-wrap:wrap}
+#pilot .filters label{min-width:0;flex:1 1 145px}#pilot .filters label:first-child{flex-grow:2}
+#pilot :is(.filters,.decision,.cloudfields) :is(input,select){display:block;min-width:0;width:100%;margin:4px 0 0}
+#pilot .cloudfields{display:grid;gap:14px;margin-bottom:15px}
+#pilot .flag{display:inline-block;margin:5px 4px 2px 0}#pilot .grade{font-weight:700}
+#pilot .live:before{content:'';border-radius:50%;background:currentColor;width:8px;height:8px}
+#pilot .source{padding:12px 0;border-bottom:1px solid var(--edge)}
+#pilot .source span{font-size:14px;color:var(--mut)}#pilot code{word-break:break-all}
+#pilot summary{cursor:pointer}
+body #pilot{max-width:none;line-height:1.45}
+body #pilot .bar{gap:8px;margin:0 0 16px}
+body #pilot .tabs{padding:0;border:0;gap:5px}
+body #pilot .tabs a{font-size:14px;padding:8px 12px;color:var(--mut);border-radius:8px;font-weight:550}
+body #pilot .tabs .on{color:var(--primary);background:var(--tint)}
+#pilot .refresh{font-size:14px;font-weight:600}
+#pilot .panel5{background:var(--paper);border:1px solid var(--edge);border-radius:14px;padding:18px;margin-bottom:15px;min-width:0}
+#pilot .health5{display:flex;gap:8px 18px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-bottom:12px}
+#pilot .health5 .live{color:var(--green);margin-right:auto;font-weight:600}
+#pilot .health5 .live.warn{color:var(--warn)}
+#pilot .health5 .live:before{display:inline-block;margin-right:8px}
+#pilot .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:0 0 16px}
+#pilot .metric{position:relative;padding:16px 18px;border:1px solid var(--edge);background:var(--paper);border-radius:13px;color:var(--mut);font-size:14px;min-width:0;display:flex;flex-direction:column-reverse;justify-content:space-between;gap:9px}
+#pilot .metric b{font:650 29px/1.22 'Segoe UI',sans-serif;color:var(--ink)}
+#pilot .metric:nth-child(2) b{color:var(--green)}#pilot .metric:nth-child(3) b{color:var(--warn)}
+#pilot .grid5{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,1fr);gap:14px}
+#pilot h2{font-size:17px;margin:0}
+#pilot .bargraph{display:grid;grid-template-columns:minmax(86px,1fr) 2fr 42px;align-items:center;gap:12px;font-size:13px;margin-top:10px}
+#pilot .bargraph i{background:var(--edge);border-radius:6px;height:7px}
+#pilot .bargraph i span{display:block;background:#2bb593;border-radius:6px;height:100%}
+#pilot .bargraph b{text-align:right}
+#pilot .panel5 p{margin:10px 0;color:var(--mut);font-size:14px}
+#pilot .panel5 details{padding:0;border:0;background:none;margin:6px 0}
+#pilot .panel5 summary{color:var(--primary);font-weight:600}
+#pilot .panel5 form{margin:0}
+#pilot .panel5 .chips span{background:var(--tint);border:0;color:var(--primary)}
+#pilot .filters{display:flex;background:var(--paper);border:1px solid var(--edge);border-radius:12px;padding:13px;gap:10px;margin:12px 0}
+#pilot .filters label{margin:0;color:var(--mut);font-size:12px}
+#pilot .filters :is(input,select){background:var(--bg);color:var(--ink)}
+#pilot .offer{border-radius:14px;align-items:start;gap:18px;padding:20px;grid-template-columns:64px minmax(0,1fr) 172px}
+#pilot .offer:hover{border-color:var(--primary)}
+#pilot .offer h3{font-size:19px;letter-spacing:-.25px;margin:6px 0}
+#pilot .grade{border-radius:50%;padding:0;width:58px;height:58px;display:grid;place-items:center;background:radial-gradient(closest-side,var(--paper) 84%,transparent 86%),conic-gradient(var(--tone) var(--score),var(--edge) 0);color:var(--ink);font-size:18px}
+#pilot .offer .muted,#pilot .muted{color:var(--mut);opacity:1;font-size:13px}
+#pilot .flag{color:var(--warn);background:var(--warnbg);border-radius:6px;padding:4px 8px}
+#pilot .money5{font-size:17px;display:block;margin:10px 0 6px}
+#pilot .skill5{color:var(--primary);font-size:14px;margin-bottom:6px}
+#pilot .decision{border-left:1px solid var(--edge);padding-left:16px}
+#pilot .decision form{margin:0}#pilot .decision button{width:100%;color:var(--primary);background:var(--tint);padding:7px 9px}
+#pilot .decision .go{background:var(--accent);order:-1}
+#pilot .decision label{margin:0}
+#pilot .cloudfields label{margin:0;min-width:0}
+#pilot .cloudfields{grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr))}
+#pilot .cloudfields input{background:var(--bg)}
+#pilot .ok5{color:var(--green)}#pilot .risk5{color:var(--warn)}
+#pilot .signal{font-size:13px;font-weight:600;margin:7px 0}
+@media(min-width:1051px){body nav{width:224px}body main{margin-left:224px;padding-inline:clamp(24px,3vw,54px)}}
+@media(max-width:1050px){body nav{padding:9px;gap:4px}body nav strong{margin:0 10px 0 0}body nav a{flex:none}}
+@media(max-width:820px){#pilot .grid5{grid-template-columns:1fr;gap:0}#pilot .metrics{grid-template-columns:1fr 1fr;gap:8px}#pilot .metric{padding:12px;font-size:13px}#pilot .metric b{font-size:24px}
+#pilot .offer{grid-template-columns:46px minmax(0,1fr);padding:14px;gap:10px}#pilot .grade{width:45px;height:45px;font-size:15px}#pilot .decision{border:0;padding:0;grid-column:1/-1}#pilot .filters label{flex-basis:135px}#pilot .filters label:first-child{flex-basis:100%}#pilot .offer h3{font-size:17px}}
+@media(max-width:560px){body header{margin-bottom:12px}body #pilot .tabs a{font-size:13px;padding:6px 8px}#pilot .panel5{padding:14px}#pilot .metric{gap:5px}body nav strong{font-size:18px}#pilot .filters button{width:100%}}
+.tiles6,.folio6{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.tiles6>* ,#portfolio .folio6 details{background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:14px;padding:18px;min-width:0;margin:0;overflow-wrap:anywhere}
+.tiles6 small,.folio6 small{display:block;color:var(--mut);font-size:13px}
+.tiles6 b{display:block;font-size:clamp(22px,2vw,32px);font-weight:650;line-height:1.35;font-variant-numeric:tabular-nums;margin-top:6px}
+.tiles6 a:hover,.period6 a:hover,#portfolio .folio6 details[open]{border-color:var(--primary)}
+.tiles6 .good6 b,.folio6 em{color:var(--primary)}
+.tiles6 .late6 b{color:#c74b23}
+[data-theme=dark] .tiles6 .late6 b{color:#ffac85}
+.period6{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.period6 a,.folio6 em{padding:6px 12px;border:1px solid var(--edge);border-radius:20px;background:var(--tint);color:var(--primary);font-size:13px;font-style:normal}
+.folio6{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.folio6 summary{display:grid;gap:10px;justify-items:start;cursor:pointer;font-size:18px}
+.folio6 details[open]{grid-column:1/-1}
+.folio6 details[hidden]{display:none!important}
+.folio6 summary span{font-size:14px;font-weight:400}
+#portfolio .folio6 details{background:var(--bg)}
+#board .lane31{border-radius:14px;background:var(--bg);min-width:215px}
+#board .deal31{border-radius:10px;border-left:3px solid var(--primary);background:var(--paper)}
+.goal6{padding:16px;background:var(--bg);border-radius:12px;margin:14px 0}
+.goal6 progress{width:100%;height:14px;accent-color:var(--primary)}
+@media(max-width:1000px){.tiles6{grid-template-columns:repeat(2,minmax(0,1fr))}.folio6{grid-template-columns:1fr}}
+@media(max-width:520px){.tiles6>*{padding:12px}.tiles6{gap:7px}}
+</style><nav><strong><svg width="36" height="38" viewBox="0 0 36 38"><defs><linearGradient id="n" x2="1" y2="1"><stop stop-color="#71f1cf"/><stop offset=".6" stop-color="#22ba9c"/><stop offset="1" stop-color="#2887a4"/></linearGradient></defs><path fill="url(#n)" d="M1 36V8L9 2l18 22V7l8-5v28l-8 6L9 14v17Z"/></svg> Nexus 4.0 <small title="База Nexus 3.1.1">RC24(1a)</small></strong><small>Работа</small><a data-nav="overview" href="/overview" {% if page == 'overview' %}class="on" aria-current="page"{% endif %}>Обзор</a><a data-nav="monitoring" href="/monitoring" {% if page == 'monitoring' %}class="on" aria-current="page"{% endif %}>Мониторинг</a><a data-nav="feed" href="/feed" {% if page == 'feed' and not request.GET.saved %}class="on" aria-current="page"{% endif %}>Заказы</a><a data-nav="feed?saved=1" href="/feed?saved=1" {% if page == 'feed' and request.GET.saved %}class="on" aria-current="page"{% endif %}>Избранное</a><a data-nav="proposals" href="/proposals" {% if page == 'proposals' %}class="on" aria-current="page"{% endif %}>Отклики</a><a data-nav="crm" href="/crm" {% if page == 'crm' %}class="on" aria-current="page"{% endif %}>CRM</a><a data-nav="clients" href="/clients" {% if page == 'clients' %}class="on" aria-current="page"{% endif %}>Клиенты</a><a data-nav="portfolio" href="/portfolio" {% if page == 'portfolio' %}class="on" aria-current="page"{% endif %}>Портфолио</a><small>Отчёты</small><a data-nav="stats" href="/stats" {% if page == 'stats' %}class="on" aria-current="page"{% endif %}>Аналитика</a><a data-nav="finance" href="/finance" {% if page == 'finance' %}class="on" aria-current="page"{% endif %}>Финансы</a><details class="more20" {% if page == 'strategy' or page == 'sources' or page == 'ai' or page == 'profile' or page == 'recovery' %}open{% endif %}><summary style="padding:12px;cursor:pointer">Инструменты и настройки</summary><a href="/studio">Nexus Studio</a><a data-nav="strategy" href="/strategy" {% if page == 'strategy' %}class="on" aria-current="page"{% endif %}>Стратегия</a><small>Система</small><a data-nav="sources" href="/sources" {% if page == 'sources' %}class="on" aria-current="page"{% endif %}>Интеграции</a><a data-nav="ai" href="/ai" {% if page == 'ai' %}class="on" aria-current="page"{% endif %}>AI-центр</a><a data-nav="profile" href="/profile" {% if page == 'profile' %}class="on" aria-current="page"{% endif %}>Профиль</a><a data-nav="recovery" href="/recovery" {% if page == 'recovery' %}class="on" aria-current="page"{% endif %}>Recovery</a></details><div id="local"><i></i> Local workspace</div></nav><main data-page="{{page}}">
+<header><form action="/feed" class="nxsearch"><input type="search" name="q" aria-label="Поиск заказов" placeholder="Поиск заказов…" value="{{request.GET.q}}"><button aria-label="Найти">⌕</button></form><button type="button" id="jump" aria-haspopup="dialog"><span>Quick switch</span> <kbd>Ctrl K</kbd></button><div><button id="language" type="button">EN</button> <button type="button" id="theme">◐ Theme</button></div></header>
+{% include "switch.html" %}
+<div id="busy" role="status" hidden><progress></progress><span>Working…</span></div>
+<div id="notice" role="status" hidden></div>
+{% for k,v in menu.items %}{% if k == page %}<h1>{% if inbox.view == 'smart' %}Умный подбор{% elif inbox.view == 'star' %}Избранное в облаке{% elif inbox.view == 'telegram' %}Уведомления Telegram{% elif inbox.view == 'sources' %}Источники вакансий{% elif page == 'feed' and request.GET.saved %}Избранное{% else %}{{v}}{% endif %}</h1>{% endif %}{% endfor %}
+{% if page == 'monitoring' %}{% include 'cloud.html' %}
+{% elif page == 'recovery' %}{% include 'recovery.html' %}
+{% elif page == 'strategy' %}{% include 'strategy.html' %}
+{% elif page == 'proposals' %}
+<section><div class="row space"><h2>Версии и отправки</h2><a href="/crm?sent=on">Отправленные сделки</a></div>
+{% for d in proposals %}<hr><a class="title" href="/job/{{d.pk}}" data-raw>{{d.title}}</a> · {{d.stage|default:"Черновик"}}
+{% if d.latest %}<details><summary>Последняя версия · {{d.latest.at|date:"d.m.Y H:i"}}</summary><p class="text" data-raw>{{d.latest.text}}</p></details>{% endif %}
+{% empty %}<p>Откройте <a href="/feed">заказ</a> и сохраните версию отклика в карточке сделки.</p>{% endfor %}</section>
+{% elif page == 'overview' %}<div class="nxQuick"><a href="/monitoring?mode=cloud&view=smart">Умный подбор ↗</a><a href="/monitoring?mode=cloud&view=star">Облачное избранное</a><a href="/monitoring?mode=cloud&view=telegram">Telegram</a><a href="/monitoring?mode=cloud&view=sources">Проверить источники</a></div>{% include 'dashboard.html' %}<div id='agenda31'>{% include 'center.html' %}</div>
+{% elif page == 'feed' %}
+{% if restore_status %}<section role="status">{{restore_status}}</section>{% endif %}
+{% if request.GET.saved %}<div class="nxQuick"><a href="/feed?saved=1">Сделки на компьютере</a><a href="/monitoring?mode=cloud&view=star">Подходит в облаке ↗</a></div><p>Избранное · активные заказы на этапе «Сохранено». Этап меняется в карточке сделки. <a href="/feed">Все заказы</a></p>{% endif %}<div class="tiles" id="feedTiles"><div><small>Listings</small><strong>{{count}}</strong></div><div><small>Last 24 hours</small><strong>{{day_total}}</strong></div><div><small>Skill matches</small><strong>{{skill_total}}</strong></div><div><small>Ready to review</small><strong>{{ready_total}}</strong></div></div>
+{% if not p.data.skills %}<p>Общий обзор. <a href="/profile">Укажите подтверждённые навыки</a> для персональной оценки.</p>{% endif %}
+<p class="actions"><a class="button" href="/overview">Order center</a> <a class="button" href="/sources#smart">Smart search</a> <a class="button" href="/sources#live">Freelancer.com</a> <a href="/feed?kind=projects&amp;eligible=on">Проекты и контракты</a> <a href="/feed?day=on&amp;eligible=on">Новое за сутки</a> </p><section class="filters"><form class="row">{% if request.GET.saved %}<input type="hidden" name="saved" value="1">{% endif %}<input class="grow" name="q" value="{{request.GET.q}}" placeholder="Поиск по тексту" aria-label="Поиск"><select name="src" aria-label="Источник"><option value="">Все источники</option>{% for s in 'JHL' %}{% if s == 'J' %}<option {% if request.GET.src == 'Jobicy' %}selected{% endif %}>Jobicy</option>{% elif s == 'H' %}<option {% if request.GET.src == 'Himalayas' %}selected{% endif %}>Himalayas</option>{% else %}<option {% if request.GET.src == 'Личное' %}selected{% endif %}>Личное</option>{% endif %}{% endfor %}</select>
+<select name="kind" aria-label="Занятость"><option value="">Все форматы</option><option value="projects" {% if request.GET.kind == "projects" %}selected{% endif %}>Проекты и контракты</option>{% for k in kinds %}<option {% if request.GET.kind == k %}selected{% endif %}>{{k}}</option>{% endfor %}</select>
+<select name="label" aria-label="Приоритет"><option value="">{% if request.GET.semantic %}Без пропущенных{% else %}Все решения{% endif %}</option><option {% if request.GET.label == 'Рассмотреть' %}selected{% endif %}>Рассмотреть</option><option {% if request.GET.label == 'Уточнить' %}selected{% endif %}>Уточнить</option><option {% if request.GET.label == 'Пропустить' %}selected{% endif %}>Пропустить</option></select>
+<select name="sort" aria-label="Порядок"><option value="">Приоритет</option><option value="new" {% if request.GET.sort %}selected{% endif %}>Сначала новые</option></select><label><input type="checkbox" name="day" {% if request.GET.day %}checked{% endif %}> За 24 часа</label>
+<label><input type="checkbox" name="eligible" {% if request.GET.eligible %}checked{% endif %}> Без «Пропустить»</label>
+<label><input type="checkbox" name="matched" {% if request.GET.matched %}checked{% endif %}> Есть совпадения навыков</label><button>Найти</button><a href="/">Сброс</a>{% if p.search %}<label><input type="checkbox" name="semantic" {% if request.GET.semantic %}checked{% endif %}> По смыслу · {{p.query|default:"профиль"}}</label>{% endif %}</form></section>
+
+<details><summary>＋ Добавить собственное описание</summary><form method="post">{% csrf_token %}<label>Название<input name="title" required></label><label>Условия без контактов и личной переписки<textarea name="body" required></textarea></label><div class="row"><input name="geo" placeholder="География"><input name="money" placeholder="Бюджет и валюта"><button name="action" value="own">Добавить</button></div></form></details>
+{% if request.GET.semantic %}<section><strong>Смысловой поиск · в индексе {{indexed_count}} из {{eligible_count}}</strong>
+<p>Сходство от −1 до 1 показывает близость текстов. Балл рядом с решением рассчитывается отдельно по правилам профиля.</p><p>Активные записи Jobicy и личные описания до текстового поиска. Для Himalayas используйте <a href="/feed">общую ленту</a>.</p>
+{% if hidden_count %}<p>Скрыто по решению «Пропустить» до проверки индекса и источника AI — {{hidden_count}}. <a href="/feed?label=Пропустить">Посмотреть в общей ленте</a></p>{% endif %}
+{% if indexed_count < eligible_count %}<a href="/ai">Продолжить индексацию в «Локальный AI»</a>{% endif %}</section>{% endif %}
+<div id="feedBar"><p class="muted">{{count}} записей · страница {{items.number}} из {{items.paginator.num_pages}}</p><button type="button" id="density">Compact view</button></div>
+{% for j in items %}<article class="line"><div><small>{% if j.data.url %}<a href="{{j.data.url}}" rel="noreferrer">{{j.src}}</a>{% else %}{{j.src}}{% endif %} · {{j.pub|date:"Y-m-d H:i"}} · <span>{{j.data.kind}}</span></small><br><a class="title" href="/job/{{j.deal_id}}">{{j.data.title}}</a><br><span data-raw>{{j.data.company|default:"—"}}</span> <small>{{j.deal.stage}}</small></div><div>{{j.data.money}}<br><small>{{j.data.geo|default:"География неизвестна"|truncatechars:65}}</small></div><div><span class="tag r{{j.rank}}"><span>{{j.label}}</span> · {{j.score}}</span><br><small>{{j.reason}}</small>{% if j.skill_hits %}<br><small>Навыки · {{j.skill_hits|join:", "}} · В тексте «{{j.proof|join:", "}}»</small>{% endif %}{% if request.GET.semantic %}<p>Сходство · {{j.cosine|floatformat:3}}</p>{% endif %}</div></article>{% empty %}<section>Нет записей. {% if request.GET.kind == "projects" %}В выбранной группе могут отсутствовать проекты и контракты. <a href="/feed">Открыть общую ленту</a>.{% endif %} Проверьте фильтры или <a href="/sources">обновите источники</a>.</section>{% endfor %}
+<div class="row">{% if items.has_previous %}<a href="?{{params}}&n={{items.previous_page_number}}">← Назад</a>{% endif %}{% if items.has_next %}<a class="button" href="?{{params}}&n={{items.next_page_number}}">Дальше →</a>{% endif %}</div>
+{% if health %}<section lang="en"><details {% if 'CHECK' in health %}open{% endif %}><summary>Startup diagnostics · {% if 'CHECK' in health %}Review{% else %}Passed{% endif %}</summary><pre style="white-space:pre-wrap">{{health}}</pre>Local snapshot. Source history does not confirm live access. Run Local AI diagnostics for inference.</details></section>{% endif %}
+{% if cleanup %}<section><details><summary>Update &amp; cleanup report</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">{{ cleanup }}</pre><p>Snapshot from installation. Skipped folders may contain custom files. Shared data, backups, models and Downloads are excluded.</p><p>If a rollback version is listed, stop Nexus and open %LOCALAPPDATA%\Nexus\Nexus-Rollback.lnk to use it.</p></details></section>{% endif %}
+{% elif page == 'profile' %}
+<script>if(location.hash==="#portfolio")location.replace("/portfolio"+location.search)</script>
+<a href="/portfolio">Portfolio · {{p.data.examples|length}} examples</a>
+<section><p>Списки через запятую. Для AI используйте обезличенные факты без контактов, секретов и переписки.</p><form method="post">{% csrf_token %}<div class="cols">{% for k,v,t in fields %}<label>{{v}}<input name="{{k}}" value="{{t}}" maxlength="650"></label>{% endfor %}</div><label>Local AI language<select name="lang">{% for lang in langs %}<option {% if p.data.lang == lang %}selected{% endif %}>{{lang}}</option>{% endfor %}</select></label><label>Proposal language<select name="draft_lang">{% for lang in langs %}<option {% if p.data.draft_lang == lang %}selected{% endif %}>{{lang}}</option>{% endfor %}</select></label><button name="action" value="profile">Сохранить профиль</button></form></section>
+{% elif page == "portfolio" %}
+<section lang="en" id="portfolio">
+
+<section class="rows"><h2>GitHub · {{github111.items|length}}</h2>
+{% if gh_error or request.GET.github_error %}<p role="alert"><span>Ошибка обмена. Проверьте соединение.</span></p>{% endif %}
+{% if github111 %}
+<p><span>Общий каталог с Telegram. Разрешайте только свои работы. Для обновления отправьте /github боту.</span></p>
+{% if not github111.fresh or not github111.ok %}<b>⚠ /github</b>{% endif %}
+<div class="tiles6">{% for x in github111.items %}<article><a href="https://github.com/spqr2024/{{x.slug}}" target="_blank" rel="noopener">{{x.name}} ↗</a> · {{x.updated|default:"—"}}<p>{{x.description}}</p><small>{{x.tags|join:" · "}}</small>
+<form method="post" action="/portfolio">{% csrf_token %}<input type="hidden" name="action" value="github111">
+{% if x.enabled %}<button name="change" value="ghno:{{x.id}}"><span>Отключить в откликах</span></button>
+{% else %}<button name="change" value="ghyes:{{x.id}}"><span>Разрешить в откликах</span></button>{% endif %}</form></article>{% endfor %}</div>
+{% else %}<p><span>Подключите облако для синхронизации с Telegram.</span></p>{% endif %}</section>
+<p>Save up to 30 examples locally. Only approved work appears in suggestions. Edit drafts manually before sending. Refresh older drafts after changing permissions.</p>
+{% if saved_example %}<p role="status">Portfolio updated.</p>{% endif %}
+{% if notice %}<p role="alert">{{notice}}</p>{% endif %}
+<form method="post" action="/portfolio">{% csrf_token %}<label>Optional public GitHub repository · sends owner/repo to GitHub only on lookup
+<input name="repo" placeholder="owner/repository" required maxlength="140"></label>
+<button name="action" value="lookup_repo">Look up repository</button></form>
+<details {% if newcard.title or not p.data.examples %}open{% endif %}><summary>Добавить проект</summary><h3>Add or review an example</h3>
+{% include 'examples.html' with editor=True card=newcard %}
+</details>
+<div class="row"><label>Поиск по проектам и навыкам<input id="find6" type="search" placeholder="Например, Telegram"></label>
+<label>Использование в черновиках<select id="show6"><option value="">Все проекты</option><option value="yes">Разрешено</option><option value="no">Личные</option></select></label>
+<output id="count6" aria-live="polite"></output></div>
+<div class="folio6">{% for item in p.data.examples %}<details data-state="{% if item.approved %}yes{% else %}no{% endif %}"><summary><em>{% if item.approved %}Approved{% else %}Private{% endif %}</em><strong data-raw>{{item.title}}</strong><small data-raw>{{item.tags}}</small><span data-raw>{{item.note}}</span><small>Редактировать ↓</small></summary>
+{% include 'examples.html' with editor=True card=item %}</details>{% endfor %}</div>
+<script>
+(()=>{
+ const q=document.querySelector('#find6'),state=document.querySelector('#show6'),cards=document.querySelectorAll('.folio6 details');
+ function refresh(){
+ let n=0;
+ for(const card of cards){
+ card.hidden=!!((state.value && card.dataset.state!==state.value)||!card.querySelector('summary').textContent.toLowerCase().includes(q.value.trim().toLowerCase()));
+ if(!card.hidden)n++;
+ }
+ document.querySelector('#count6').textContent=n+(document.documentElement.lang==='en'?' of ':' из ')+cards.length;
+ }
+ q.addEventListener('input',refresh);state.addEventListener('change',refresh);document.addEventListener("nx-language",refresh);refresh();
+})();
+</script></section>
+{% elif page == 'sources' %}<section id="smart" lang="en"><h2>Поиск · Freelancer.com и 8 источников</h2>
+<div><p><b>Freelancer.com</b> · {% if permitted %}Указаны номер разрешения и OAuth-токен. Доступ проверяется при запросе.{% else %}Выключен. Нужны письменное разрешение и OAuth-токен. <a href="https://www.freelancer.com/about/terms" target="_blank" rel="noreferrer">Условия</a>{% endif %}</p>
+<p><b>Startup Jobs</b> · {% if startup_key %}Ключ указан{% else %}<a href="https://startup.jobs/api" target="_blank" rel="noreferrer">Получить ключ API</a>{% endif %} · поиск по заголовку. Get on Board · категория Programming.</p>
+<p>Library объединяет сохранённые объявления Jobicy и Himalayas. Другие источники открываются по запросу без записи в базу. Заполните навыки в профиле.</p></div>
+<p>Search by profile. Remote roles and freelance projects are labeled separately. Remotive listings are delayed by 24 hours. External previews stay temporary. Keywords and skills are matched locally.</p>
+<form id="discovery" method="post" action="/sources#results">{% csrf_token %}
+<input type="hidden" name="action" value="discover">
+<div class="row">
+{% for name in boards %}<label><input type="checkbox" name="{{name}}" {% if name == "Freelancer" and not permitted or name == "Startup Jobs" and not startup_key %}disabled{% endif %} {% if name in search or not search and name == 'Library' %}checked{% endif %}> {{name}}</label>{% endfor %}
+</div><small>Library · up to 1,000 active Jobicy and Himalayas records already imported. Arbeitnow · remote only. Remotive · software development.</small>
+<div class="cols"><label>Any keyword, comma separated<input name="keywords" maxlength="200" value="{{search.keywords}}" placeholder="Telegram, CRM, Shopify"></label>
+<label>Published within<select name="days"><option value="">Any date</option>{% for n in windows %}<option value="{{n}}" {% if search.days == n %}selected{% endif %}>{{n}} days</option>{% endfor %}</select></label></div>
+<label><input type="checkbox" name="geo" {% if search.geo %}checked{% endif %}> Explicit profile country or worldwide only</label>
+<details {% if search.Freelancer %}open{% endif %}><summary>Freelancer.com options and terms</summary>
+<label>Topic sent to Freelancer.com<select name="topic"><option value="">Latest projects</option>{% for t in topics %}<option {% if t == search.topic %}selected{% endif %}>{{t}}</option>{% endfor %}</select></label>
+<label><input type="checkbox" name="fixed" {% if search.fixed %}checked{% endif %}> Fixed price only on Freelancer.com</label>
+<label><input type="checkbox" name="terms"> I accept the <a href="https://www.freelancer.com/about/apiterms" target="_blank" rel="noreferrer">Freelancer.com API terms</a></label></details>
+<button>Search sources</button> <button type="button" id="saveSearch">Save search</button>
+<select id="saved" aria-label="Saved searches"><option value="">Saved searches</option></select><button type="button" id="forget">Delete selected</button>
+<output role="status"></output></form></section>
+<script>
+(()=>{
+ const f=document.getElementById('discovery'), el=f.elements, list=document.getElementById('saved'), info=f.querySelector('output'), key='nexus.discovery.1';
+ const names=['Remotive','Arbeitnow','Library','Freelancer','Startup Jobs','Get on Board','We Work Remotely','Remote OK','keywords','days','geo','topic','fixed'];
+ let presets=[];
+ try{const data=JSON.parse(localStorage.getItem(key));if(Array.isArray(data))presets=data.filter(x=>x&&typeof x.label==='string').slice(0,20)}catch{}
+ function draw(){
+  list.length=1; presets.forEach((x,i)=>list.add(new Option(x.label,String(i))));
+ }
+ function persist(){
+  draw();try{localStorage.setItem(key,JSON.stringify(presets));info.value='Saved searches updated'}catch{info.value='Browser storage unavailable'}
+ }
+ draw();
+ document.getElementById('saveSearch').onclick=()=>{
+  const data=Object.fromEntries(names.map(k=>[k,el[k].type==='checkbox'?el[k].checked:el[k].value]));
+  data.label=(data.keywords||data.topic||'Profile')+' · '+names.slice(0,8).filter(k=>data[k]).join(', ')+' · '+(data.days||'All')+' days'+(data.geo?' · Region':'')+(data.fixed?' · Fixed':'');
+  presets=[data,...presets.filter(x=>JSON.stringify(x)!==JSON.stringify(data))].slice(0,20);persist();list.value='0';
+ };
+ list.onchange=()=>{
+  const x=presets[list.value];if(!x)return;
+  names.forEach(k=>{if(el[k].type==='checkbox')el[k].checked=!el[k].disabled&&!!x[k];else el[k].value=x[k]||''});
+  el.terms.checked=false;f.querySelector('details').open=el.Freelancer.checked;info.value='Loaded. Search to refresh results.';
+ };
+ document.getElementById('forget').onclick=()=>{if(list.value!==''){presets.splice(+list.value,1);persist()}};
+ el.Freelancer.onchange=()=>f.querySelector('details').open=el.Freelancer.checked;
+ f.onsubmit=e=>{
+  if(!names.slice(0,8).some(k=>el[k].checked)){e.preventDefault();info.value='Select a source.';return}
+  if(el.Freelancer.checked&&!el.terms.checked){e.preventDefault();f.querySelector('details').open=true;info.value='Review Freelancer.com terms first.';return}
+  f.querySelector('button').disabled=true;info.value='Searching selected sources…';
+ };
+})();
+</script>
+
+<p>Импорт выполняет worker. Интервал от часа, до трёх страниц за проход. Обновите экран для проверки.</p>
+{% for s in sources %}<section><h2>{{s.name}}</h2>{{s.message}} {% if s.pending %}· В очереди{% endif %}<p class="muted">Успех {{s.success|default:"—"}} · можно с {{s.due}}</p><form method="post" class="row">{% csrf_token %}<input type="hidden" name="src" value="{{s.name}}"><input type="hidden" name="action" value="sync"><label><input type="checkbox" name="schedule" {% if s.schedule %}checked{% endif %}> Ежечасно</label><button>Сохранить расписание</button><button name="manual">Обновить</button>{% if s.pending %}<button name="cancel_pending">Отменить ожидание</button>{% endif %}{% if s.cursor %}<small>Продолжение импорта после проверки свежих заказов</small>{% endif %}{% if s.blocked %}<button name="reset">Доступ исправлен</button>{% endif %}</form></section>{% endfor %}
+<section id="live" lang="en"><a href="/ai#analyst" target="_blank" rel="noopener">Personal AI analyst · open a separate brief</a><h2>Freelancer.com · Projects matching your skills</h2>
+<p>Up to 100 active projects. Only the selected topic is sent to Freelancer.com. Rule-based matching runs locally without AI or database storage. Check the original brief and location before quoting.</p>
+<form method="post" action="/sources#results">{% csrf_token %}
+<label>Topic<select name="topic"><option value="">Latest projects</option>{% for t in topics %}<option {% if t == preview.topic %}selected{% endif %}>{{t}}</option>{% endfor %}</select></label>
+<label><input type="checkbox" name="fixed" {% if preview.fixed %}checked{% endif %}> Fixed price only</label>
+<label><input required type="checkbox" name="terms"> I accept the <a href="https://www.freelancer.com/about/apiterms" target="_blank" rel="noreferrer">Freelancer.com API terms</a></label>
+{% if not permitted %}<p>Freelancer.com API access is disabled.</p>{% endif %}<button {% if not permitted %}disabled{% endif %} name="action" value="projects_live">Find projects</button></form>
+</section><section id="results" lang="en" {% if not preview %}hidden{% endif %}>
+{% if preview.smart %}<h2>Smart search results</h2><p>{{preview.status|join:" · "}}</p>
+<p>Sorted by skill score plus freshness and explicit location. Check eligibility in the original. {% for reason,n in preview.counts.items %}{{reason}} · {{n}} / {% endfor %}</p>{% endif %}
+{% if preview.error %}<p role="alert">{{preview.error}}</p>{% elif preview %}<p>Retrieved {{preview.total}} · matches {{preview.rows|length}}. Try a different topic if there are no matches.</p>
+{% if preview.rows %}<p>Ranked by profile fit and scope signals. Scores are estimates based on the preview. Check the full brief, costs and eligibility.</p>
+<details open id="economics" data-base="{{p.data.currency|upper}}">
+<summary>Financial screening · fixed prices</summary>
+<p>Compare maximum budgets against one workload scenario. Enter project currency units per 1 {{p.data.currency|upper}}. Rates are manual. Missing or older than 7 days means unknown. The 3 hours, 20% buffer and 10% fee are editable examples. Verify actual fees. Expenses and minimum fees below are in your profile currency.</p>
+<form id="scenario" onsubmit="return false">
+<div class="cols">
+<label>Target / hour ({{p.data.currency}})<input required type="number" min="0.01" step="any" name="rate" value="{{p.data.rate|stringformat:'s'}}"></label>
+<label>Hours before buffer<input required name="hours" type="number" min="0.01" step="any" value="3"></label>
+<label>Buffer %<input required name="buffer" type="number" min="0" max="500" step="any" value="20"></label>
+<label>Freelancer fee %<input required name="fee" type="number" min="0" max="100" step="any" value="10"></label>
+<label>Minimum fee<input required name="minimum" type="number" min="0" step="any" value="0"></label>
+<label>Costs<input required name="cost" type="number" min="0" step="any" value="0"></label>
+<label>Rate date<input type="date" name="asof"></label>
+</div><div class="cols" id="rates"></div>
+<button type="button" id="remember">Save FX and fee settings on this browser</button> <output></output>
+</form></details>
+<label><input type="checkbox" id="fits"> Meets target only</label>
+<label><input type="checkbox" id="short"> Shortlist only · <span id="shown" aria-live="polite"></span></label>{% endif %}
+{% for row in preview.rows %}<article data-cap="{{row.cap}}" data-currency="{{row.unit|upper}}" data-priority="{{row.priority}}"><hr>{% if preview.smart %}<p><a href="{{row.url}}" target="_blank" rel="noreferrer">{{row.origin}}</a> · {{row.company}} · {{row.stamp}} · {{row.location}} · {% if row.geo_ok %}Location match{% else %}Verify location{% endif %}</p>{% endif %}<p class="economy"></p><p><strong>{{row.priority}} · {{row.score}} pts</strong> · Scope estimate · {{row.scope}}</p><p>{{row.reasons|join:" · "}}</p><a class="title" href="{{row.url}}" target="_blank" rel="noreferrer">{{row.title}}</a><p>{{row.money}} · {{row.kind}}</p><p>{{row.body}}</p><small>{{row.hits|join:", "}} · Evidence “{{row.proof|join:", "}}”</small>
+{% if row.proposal %}<details><summary>English proposal</summary><p>Editable draft based on matched skills. Check every detail before sending manually. Edits disappear when you leave this page.</p>
+{% include 'examples.html' with choices=row.examples %}
+<textarea rows="8" aria-label="English proposal" style="width:100%">{{row.proposal}}</textarea>
+<button type="button" onclick="const t=this.previousElementSibling; t.select(); if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(()=>this.nextElementSibling.textContent='Copied').catch(()=>this.nextElementSibling.textContent='Press Ctrl+C');else this.nextElementSibling.textContent='Press Ctrl+C'">Copy proposal</button> <span role="status"></span></details>{% elif not preview.smart or row.origin == "Freelancer" %}<p>Draft withheld pending payment review.</p>{% endif %}
+{% if row.fixed %}{% include 'quote.html' %}{% endif %}</article>{% endfor %}{% endif %}</section>
+{% elif page == 'ai' %}{% include 'monitor.html' %}
+<section id="analyst" lang="en"><h2>Personal AI analyst</h2>
+<p>Use your own anonymized brief or material approved for local AI. Only the brief and verified skills go to local Ollama. No project is saved. Keep this tab open.</p>
+<form method="post" action="/ai#analyst" autocomplete="off" onsubmit="this.querySelector('button').disabled=true;this.querySelector('output').hidden=false">{% csrf_token %}
+<input type="hidden" name="action" value="analyst">
+<label>Project brief · 40–96000 characters<textarea name="brief" required minlength="40" maxlength="96000" rows="5" style="width:100%" placeholder="Describe the deliverable, constraints and acceptance criteria.">{{brief}}</textarea></label>
+<label><input type="checkbox" name="permission" required> I have permission to analyze this brief. It contains no contacts, secrets or private records.</label>
+<label><input type="checkbox" name="deep" checked> Deep review · second local pass for delivery risks and acceptance tests</label>
+<button>Analyze locally</button><output hidden role="status"><progress></progress> Reviewing scope and skills. This may take several minutes.</output></form>
+{% if analyst_error %}<p role="alert">{{analyst_error}}</p>{% endif %}
+{% if analysis19 %}{% with a=analysis19 %}
+<h3>{{a.feasibility}} · {{a.complexity}} complexity · {{a.low}}–{{a.high}} hours</h3>
+<p>Local model · {{p.gen}} · Estimates require your review before quoting.</p>
+<blockquote>{{a.evidence}}</blockquote>
+{% if review_error %}<p role="alert">Deep review unavailable. Basic assessment retained. Check local diagnostics and retry.</p>{% endif %}
+{% if review %}<section id="deep-review"><h3>Deep review · {{review.decision}}</h3>
+<p><b>Before a fixed bid</b> — {{review.blocker}}</p>
+<p><b>Ask the client</b> — {{review.question}}</p>
+<h4>Solo delivery plan</h4>
+<ol><li><b>Prototype</b> — {{review.prototype}}</li><li><b>Build</b> — {{review.build}}</li><li><b>Acceptance test</b> — {{review.verify}}</li></ol>
+<p><b>Check AI-generated work manually</b> — {{review.human}}</p>
+<p><b>Failure scenario</b> — {{review.failure}}</p>
+<p><b>Recovery</b> — {{review.fallback}}</p>
+<p><b>Specialist</b> — {{review.specialist}} · {{review.trigger}}</p>
+<p>Model suggestions only. Confirm assumptions with the client. The estimated hours come from the initial assessment.</p></section>{% endif %}
+<p><b>Goal</b> — {{a.goal}}</p><p><b>Requirements</b> — {{a.requirements}}</p>
+<p><b>Profile match</b> — {{a.skill|default:"No verified match"}} · {{a.rationale}}</p>
+<p><b>Gaps</b> — {{a.gaps}}</p><p><b>Risks</b> — {{a.risks}}</p>
+<p><b>Assumptions</b> — {{a.assumptions}}</p><p><b>Suggested tools</b> — {{a.tools}}</p>
+<p><b>Delivery plan</b> — {{a.steps}}</p><p><b>Acceptance checks</b> — {{a.checks}}</p>
+<p><b>Clarify first</b> — {{a.questions}}</p>
+{% include 'quote.html' %}
+<div>{% include 'examples.html' with choices=suggestions %}<label>{{draft_language}} draft · review and send manually<textarea rows="5" style="width:100%">{% if a.segments > 1 %}Review all sections. Estimates apply to the first section only.
+{% endif %}{{a.plan}}
+
+{{a.short}}</textarea></label></div>
+{% endwith %}{% endif %}</section>
+
+<section><h2>Ollama · только локально</h2><p>{{p.diagnostics|default:"Запустите диагностику для проверки службы и обеих моделей"}}</p><form method="post">{% csrf_token %}<div class="cols"><label>Генерация<input name="gen" required value="{{p.gen}}"></label><label>Эмбеддинги<input name="emb" required value="{{p.emb}}"></label></div><label><input type="checkbox" name="pause" {% if p.paused %}checked{% endif %}> Пауза очереди</label><label><input type="checkbox" name="auto" {% if p.auto %}checked{% endif %}> Анализ до трёх новых Jobicy за проход</label><button name="action" value="models">Сохранить</button> <button name="action" value="probe">Диагностика</button></form></section>
+<section><h2>Смысловой поиск · в индексе {{indexed}}</h2><form method="post">{% csrf_token %}<input name="q" value="{{p.query}}" placeholder="Пусто для профиля"><label><input type="checkbox" name="index" checked> Индексировать ещё до 10 записей при общем расчёте</label><input type="hidden" name="action" value="query"><button>Рассчитать</button> <button name="projects" value="1">Только проекты и контракты · до 10</button><p>Вторая кнопка индексирует только проекты и контракты независимо от галочки. Для обоих режимов оставьте поле пустым, чтобы использовать профиль.</p> {% if p.search %}<a href="/?semantic=on">Все результаты →</a> · <a href="/feed?semantic=on&amp;kind=projects">Проекты и контракты →</a>{% endif %}</form></section><section><h2>Очередь {% if p.paused %}· пауза{% endif %}</h2><a href="/ai">Обновить статус</a>{% for t in tasks %}<hr><form method="post" class="row">{% csrf_token %}<input type="hidden" name="task" value="{{t.pk}}"><small>{{t.at}}</small>{{t.action}} {% if t.job_id %}<a href="/job/{{t.job.deal_id}}">№ {{t.job.deal_id}}</a>{% endif %}{{t.state}}{% if t.state == 'Очередь' or t.state == 'В работе' %}<button name="action" value="cancel">Отменить</button>{% else %}<button name="action" value="retry">Повторить</button>{% endif %}</form>{% endfor %}</section>
+{% elif page == 'job' %}{% include 'classification.html' %}{% include 'job.html' %}
+{% elif page == 'clients' or page == 'crm' %}{% include 'crm.html' %}
+{% else %}
+<section><div class="period6">
+<a href="?start={{week6}}&amp;end={{today6}}{% if ledger %}&amp;goal={{ledger.goal}}{% endif %}">7 дней</a>
+<a href="?start={{days6}}&amp;end={{today6}}{% if ledger %}&amp;goal={{ledger.goal}}{% endif %}">30 дней</a>
+<a href="?start={{month6}}&amp;end={{today6}}{% if ledger %}&amp;goal={{ledger.goal}}{% endif %}">Этот месяц</a>
+<a href="/{{page}}{% if ledger %}?goal={{ledger.goal}}{% endif %}">Всё время</a></div>
+<form class="row">{% if ledger %}<input type="hidden" name="goal" value="{{ledger.goal}}">{% endif %}<label>С <input type="date" name="start" value="{{request.GET.start}}"></label><label>По <input type="date" name="end" value="{{request.GET.end}}"></label><button>Применить</button></form></section>
+{% if page == 'stats' %}<div class="tiles6"><div><small>Возможностей без дублей</small><b>{{unique}}</b></div><div><small>Первые отклики</small><b>{{cohort.sent}}</b></div><div><small>Доля ответов</small><b>{{cohort.replied_pct}}</b></div><div class="good6"><small>С оплатой</small><b>{{cohort.paid}}</b></div></div>{% endif %}
+<section>First submissions in period · {{cohort.sent}} · Replies {{cohort.replied}} · Won {{cohort.won}} · Paid {{cohort.paid}} · Outcomes through today. Cash and activity use event dates.</section>
+{% if page == 'finance' %}{% include 'finance.html' %}{% endif %}
+{% if page == 'stats' %}
+{% include "ratios.html" with c=cohort %}
+{% if channels %}<section><h2>Результаты по источникам</h2>
+<div class="nxscroll"><table class="nxmatrix"><thead><tr><th>Источник</th><th>Отправлено</th><th>Ответы</th><th>Победы</th><th>С оплатой</th></tr></thead><tbody>
+{% for c in channels %}<tr><th data-raw>{{c.name}}</th><td>{{c.sent}}</td><td>{{c.replied}} · {{c.replied_pct}}</td><td>{{c.won}} · {{c.won_pct}}</td><td>{{c.paid}} · {{c.paid_pct}}</td></tr>{% endfor %}
+</tbody></table></div></section>{% endif %}<div class="cols"><section><h2>Новые за период</h2>Записей {{total}} · возможностей {{unique}}<hr>{% for k,v in bySource.items %}<p>{{k}} · {{v}}</p>{% endfor %}{% for k,v in byType.items %}<p>{{k}} · {{v}}</p>{% endfor %}</section><section><h2>События по возможностям</h2>Всего разборов {{analyses}}<hr>{% for k,v in metrics %}<p>{{k}} · {{v}}</p>{% endfor %}Доля ответов · {{ratio}}</section></div>{% endif %}
+<section><h2>Движение средств</h2>Лимит внешнего AI · $0<hr>{% for k,v in amounts.items %}<p>{{k}} · {{v}}</p>{% empty %}Нет данных{% endfor %}{% for e in payments %}<hr>{{e.at}} · <a href="/job/{{e.deal_id}}">№ {{e.deal_id}}</a> · {{e.kind}} {{e.amount}} {{e.currency}}{% endfor %}</section>
+{% endif %}<footer>Nexus &nbsp; / &nbsp; Локальный режим · Europe/Kyiv · отправка только вручную</footer></main>
+
+<script>
+function screenBid(cap,fx,hours,rate,fee,minimum,cost){
+ const gross=cap/fx, net=gross-Math.max(gross*fee,minimum)-cost;
+ const required=rate*hours+cost;
+ const bid=fee===1?Infinity:Math.ceil(Math.max(required+minimum,required/(1-fee))*fx*100-1e-8)/100;
+ return {net,bid,perHour:net/hours,fits:bid<=cap};
+}
+const scenario=document.querySelector('#scenario');
+if(scenario){
+ const byId=id=>document.getElementById(id), base=byId('economics').dataset.base;
+ const rows=[...document.querySelectorAll('article[data-priority]')], fields=scenario.elements;
+ const key='nexus.freelancer.v1.'+base;
+ let saved={};
+ try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
+ for(const k of ['fee','minimum','asof'])if(saved[k]!=null)fields[k].value=saved[k];
+ const rates=new Map();
+ for(const row of rows){
+  const unit=row.dataset.currency;
+  if(unit===base || !/^[A-Z]{3}$/.test(unit) || rates.has(unit) || !row.querySelector('.quote'))continue;
+  const label=document.createElement('label'), input=document.createElement('input');
+  label.textContent=unit+' per 1 '+base;
+  input.type='number';input.min='0.00000001';input.step='any';input.value=saved.fx?.[unit]??'';
+  label.append(input);byId('rates').append(label);rates.set(unit,input);
+ }
+ const num=k=>fields[k].valueAsNumber;
+ function update(){
+  const age=(Date.parse(new Date().toISOString().slice(0,10))-num('asof'))/86400000;
+  const fresh=age>=0&&age<=7, hours=num('hours')*(1+num('buffer')/100);
+  let shown=0;
+  for(const row of rows){
+   const cap=Number(row.dataset.cap), unit=row.dataset.currency, q=row.querySelector('.quote');
+   const fx=unit===base?1:fresh?rates.get(unit)?.valueAsNumber:0;
+   let message='Unknown · check profile, hours, budget and dated FX', good=false;
+   if(!q)message='Hourly or other · use a separate rate comparison';
+   else if(/^[A-Z]{3}$/.test(base)&&fx>0&&cap>0&&scenario.checkValidity()){
+    const r=screenBid(cap,fx,hours,num('rate'),num('fee')/100,num('minimum'),num('cost'));
+    good=r.fits;
+    message=(good?'Meets target at ceiling':'Below target at ceiling')+' · Net '+r.net.toFixed(2)+' '+base+' · '+r.perHour.toFixed(2)+' '+base+'/h · Minimum bid '+(isFinite(r.bid)?r.bid.toFixed(2)+' '+unit:'unreachable')+' · '+(unit===base?'Same currency':'Manual FX '+fields.asof.value)+' · Scenario only';
+   }
+   row.querySelector('.economy').textContent=message;
+   row.hidden=(byId('short').checked&&row.dataset.priority!=='Shortlist')||(byId('fits').checked&&!good);
+   if(!row.hidden)shown++;
+  }
+  byId('shown').textContent=shown+' shown';
+ }
+ byId('remember').onclick=()=>{
+  const out=scenario.querySelector('output');
+  if(!scenario.reportValidity())return;
+  try{
+   localStorage.setItem(key,JSON.stringify({fee:num('fee'),minimum:num('minimum'),asof:fields.asof.value,fx:Object.fromEntries([...rates].map(([u,i])=>[u,i.value]))}));
+   out.value='Saved';
+  }catch{out.value='Storage unavailable'}
+ };
+ scenario.oninput=()=>{scenario.querySelector('output').value='';update()};
+ byId('short').onchange=byId('fits').onchange=update;
+ update();
+}
+for(const f of document.querySelectorAll('form.quote')){
+ const out=f.querySelector('output');
+ f.addEventListener('input',e=>{out.value='';if(e.target.name==='unit')f.elements.targetRate.value=''});
+ f.addEventListener('submit',e=>{
+  e.preventDefault();
+  const n=k=>f.elements[k].valueAsNumber, lo=n('lo'), hi=n('hi'), unit=f.elements.unit.value.toUpperCase();
+  if(hi<lo){out.value='Maximum hours must be at least minimum hours.';return}
+  const price=n('price'), fee=n('fee')/100, floor=n('floorFee'), costs=n('cost'), target=n('targetRate');
+  const hours=hi*(1+n('buffer')/100), charge=Math.max(price*fee,floor), net=price-charge-costs;
+  const money=x=>x.toFixed(2)+' '+unit;
+  const cap=unit===f.dataset.unit.toUpperCase()?Number(f.dataset.cap):0;
+  const atCap=cap-Math.max(cap*fee,floor)-costs;
+  if(![hours,net,net/hours,net/lo].every(Number.isFinite)){out.value='Check input ranges.';return}
+  let msg='Fee '+money(charge)+' · Net before tax '+money(net)+' · Minimum hours '+money(net/lo)+'/h · With buffer ('+hours.toFixed(2)+' h) '+money(net/hours)+'/h';
+  if(net<=0) msg+=' · No positive earnings';
+  if(cap && price>cap) msg+=' · Bid exceeds listed maximum';
+  if(target && fee<1){
+    const required=target*hours+costs;
+    const min=Math.ceil(Math.max(required/(1-fee),required+floor)*100-1e-8)/100;
+    msg+=' · '+(price>=min?'Meets target with buffer':net/lo<target?'Below target':'Depends on hours')+' · Minimum bid '+money(min)+' · Surplus vs target '+money(net-target*hours);
+    if(cap) msg+=' · '+(min>cap?'Target exceeds budget':'Target fits budget')+' · Hours affordable at budget ceiling '+Math.max(0,atCap/target).toFixed(2);
+  }else msg+=fee===1?' · No positive rate at a 100% fee':' · Enter a target rate to see the minimum bid';
+  out.value=msg;
+ });
+}
+</script>
+
+{% include 'ui.html' %}
+</html>

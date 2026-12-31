@@ -1,0 +1,64 @@
+<div id="nx">
+<style>
+#nx .tools21{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:22px;padding:20px;border-radius:18px;background:linear-gradient(117deg,#10203c,#113852);color:#e2f5ff}
+#nx .tools21 strong{margin-right:auto;font-size:19px}#nx .tools21 a{background:#ffffff14;border:1px solid #ffffff26;border-radius:10px;padding:9px 14px;color:#edfaff;text-decoration:none}
+#nx .tools21 a:first-of-type{background:#70eed3;color:#102b34;font-weight:700}
+#nx .tools21 a:hover{outline:2px solid #65b6fd}
+#nx .compare21{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 0}
+#nx .compare21 div{border-left:3px solid #498aff;padding-left:12px}
+#nx .compare21 div+div{border-color:#26c5ba}
+#nx .compare21 b{display:block;font-size:20px}
+#nx .compare21 small{display:block;font-size:12px}
+#nx .range21{width:100%;accent-color:#4389ff;cursor:pointer}
+#nx .source[aria-pressed=true]{box-shadow:inset 3px 0 #498aff;background:rgba(73,138,255,.1)}
+@media(prefers-reduced-motion:no-preference){#nx .tools21 a{transition:background .18s,transform .18s}#nx .tools21 a:hover{transform:translateY(-2px)}#nx .ring circle{transition:opacity .2s}}
+</style>
+<div class="tools21"><strong>Рабочий день</strong><a href="/monitoring?mode=cloud&amp;view=smart">Умный подбор</a><a href="/monitoring?mode=journal">Журнал Telegram</a><a href="/crm">Сделки</a><a href="/finance">Финансы</a></div>
+<form class="head">
+<span class="muted">{{dash.start|date:"d.m.Y"}} — {{dash.end|date:"d.m.Y"}} · Киев</span>
+<div class="row">
+{% if dash.currencies %}<select name="currency" aria-label="Валюта поступлений" onchange="this.form.submit()">{% for c in dash.currencies %}<option {% if dash.currency == c %}selected{% endif %}>{{c}}</option>{% endfor %}</select>{% endif %}
+<select name="days" aria-label="Период" onchange="this.form.submit()"><option value="7" {% if dash.days == 7 %}selected{% endif %}>За 7 дней</option><option value="30" {% if dash.days == 30 %}selected{% endif %}>За 30 дней</option><option value="90" {% if dash.days == 90 %}selected{% endif %}>За 90 дней</option></select>
+<noscript><button>Применить</button></noscript></div></form>
+<details id="layout31"><summary>Настроить обзор</summary><div id="widgetList"></div><button type="button" id="reset31">По умолчанию</button></details>
+<div id="widgets31"><div data-module="metrics" data-title="Показатели" class="grid">
+{% for card in dash.cards %}
+<div class="panel kpi"><div class="row"><span class="ico"></span><span>{% cycle 'Новые заказы' 'Отклики' 'Доля ответов' 'Поступления' %}</span>{% if forloop.last %}{{dash.currency}}{% endif %}</div>
+<div class="big" data-raw>{{card.value}}</div>
+{% if card.change %}<span class="change {% if card.negative %}down{% endif %}">{{card.change}}{% if forloop.counter == 3 %} п. п.{% else %}%{% endif %}</span>{% else %}<small>Без сравнения</small>{% endif %}
+<svg class="spark" viewBox="0 0 110 54" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+{% endfor %}</div>
+<div data-module="charts" data-title="Динамика и источники" class="grid charts">
+<div class="panel"><div class="head"><h2>Динамика активности</h2><a href="/stats?start={{dash.start|date:'Y-m-d'}}&amp;end={{dash.end|date:'Y-m-d'}}">Аналитика</a></div>
+<div class="nxmodes"><button type="button" aria-pressed="true">Активность</button>{% if dash.currency %}<button type="button" aria-pressed="false">Деньги · {{dash.currency}}</button>{% endif %}<button type="button" id="nxmode" aria-pressed="false">Столбцы</button></div>
+<div class="legend" data-raw><span><i class="dot" style="--c:#488cff"></i>Новые заказы</span><span><i class="dot" style="--c:#25d4ed"></i>Отклики</span></div>
+<div class="compare21" data-raw><div></div><div></div></div>
+<div class="plot" tabindex="0" role="group" aria-label="Данные по дням. Используйте стрелки влево и вправо."></div>
+<input type="range" class="range21" min="1" max="{{dash.days}}" value="{{dash.days}}" aria-label="Дни в расчёте">
+<div class="nxread" aria-live="polite" data-raw></div>
+{% if dash.currency %}<small>Поступления минус расходы · <b>{{dash.net}} {{dash.currency}}</b></small>{% endif %}
+{% if not dash.total %}<p>За этот период нет новых заказов. <a href="/sources">Проверить источники</a> · <a href="/feed">Добавить вручную</a></p>{% endif %}
+</div><div class="panel"><h2>Источники заказов</h2>
+<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><div><b>{{dash.total}}</b><small>заказов</small></div></div>
+{% for name,n in dash.sources %}<div class="source"><i class="dot"></i><span data-raw>{{name}}</span><b class="right">{{n}}</b><small>{% widthratio n dash.total 100 %}%</small></div>{% empty %}<p class="muted">Нет данных за период</p>{% endfor %}
+</div></div>
+<div data-module="ratio" data-title="Результаты">{% if dash.cohort.sent %}{% include "ratios.html" with c=dash.cohort %}{% endif %}
+<p class="caption">Сравнение с предыдущим периодом. Заказы учитываются при добавлении, отклики — по первой отправке группы, ответы — по текущему состоянию. Поступления показаны без вычета расходов. <a href="/finance?start={{dash.start|date:'Y-m-d'}}&amp;end={{dash.end|date:'Y-m-d'}}">Финансы</a></p>
+</div>
+<section data-module="picks" data-title="Рекомендации"><div class="head"><h2>Рекомендуемые заказы</h2><a href="/feed">Все заказы</a></div>
+{% for j in picks %}<div class="strip"><a data-raw href="/job/{{j.deal_id}}">{{j.data.title}}</a><small>{{j.src}}</small><span data-raw>{{j.data.money|default:"—"}}</span><span>{{j.score}} · {{j.label}}</span></div>
+{% empty %}<p class="caption">Пока нет активных совпадений. Проверьте <a href="/profile">навыки профиля</a> и <a href="/sources">загрузку заказов</a>.</p>{% endfor %}</section>
+{% include "insights.html" %}
+<section id="imports" data-module="imports" data-title="Синхронизация"><div class="head"><h2>Синхронизация</h2><a href="/sources">Настроить источники</a></div>
+{% for src in imports %}<hr><div class="head"><div><strong>{{src.name}}</strong> · {{src.message}}
+<br><small>Успешная загрузка · {{src.success|date:"d.m.Y H:i"|default:"ещё не было"}}{% if src.schedule %} · Ежечасно{% endif %}</small></div>
+{% if src.blocked %}<a href="/sources">Проверить доступ</a>
+{% elif src.pending %}<span>В очереди · не ранее {{src.due|date:"d.m H:i"}}</span>
+{% else %}<form action="/overview" method="post">{% csrf_token %}<input type="hidden" name="days" value="{{dash.days}}"><input type="hidden" name="currency" value="{{dash.currency}}"><input type="hidden" name="src" value="{{src.name}}"><button name="action" value="overview_sync">Обновить {{src.name}}</button></form>{% endif %}</div>
+{% endfor %}<hr><a href="">Обновить показатели</a></section>
+{% include 'monitor.html' %}
+</div>
+{% include 'layout.html' %}
+{{dash|json_script:"nx-data"}}
+{% include 'graphs.html' %}
+</div>

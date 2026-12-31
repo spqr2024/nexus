@@ -1,0 +1,329 @@
+<style>
+.cost23{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:12px}.cost23 input{display:block;width:100%;margin-top:5px}
+.calc23 output{display:block;margin:16px 0 4px;font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}
+.fit23,.mini23{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.fit23 span{padding:4px 9px;border-radius:9px;font-size:13px;background:#efad3819;border:1px solid #efad3866}
+.fit23 span:before{content:"?  "}.fit23 span[data-ok="1"]{background:#22bf9614;border-color:#22bf9688}.fit23 span[data-ok="1"]:before{content:"✓  "}
+#pilot .mini23 input{width:auto;accent-color:#2f83ef}
+
+#pilot .offer{border-radius:18px;padding:clamp(14px,2vw,26px);border:1px solid var(--edge);box-shadow:0 6px 22px #07162b0b}
+#pilot .offer h3{letter-spacing:-.025em;font-size:clamp(18px,1.65vw,24px);line-height:1.28;overflow-wrap:anywhere}
+#pilot .offer .skill5{color:var(--mut);margin-block:9px}
+#pilot .draft22{padding:14px;border:1px solid #4788ef55;border-radius:14px;background:#4385ec0d}
+#pilot .draft22 textarea{width:100%;resize:vertical;margin:12px 0;min-height:120px;padding:14px;font:inherit;line-height:1.6}
+#pilot .actions22{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px}
+#pilot .actions22 output{font-size:13px;color:var(--mut)}
+#pilot .offer>div{min-width:0}
+#pilot .offer summary:focus-visible,#pilot .offer button:focus-visible{outline:3px solid #609cfb;outline-offset:3px}
+@media(max-width:630px){#pilot .offer{display:block}#pilot .offer .grade{float:right;margin:0 0 6px 10px}}
+</style><div id="pilot">
+<div class="bar"><div class="tabs">
+<a href="?mode=cloud" class="{% if inbox.mode == 'cloud' and not inbox.view %}on{% endif %}">Облако</a>
+{% if inbox.configured %}<a href="?mode=cloud&view=smart" class="{% if inbox.view == 'smart' %}on{% endif %}">Умный подбор</a>
+<a href="?mode=cloud&view=star" class="{% if inbox.view == 'star' %}on{% endif %}">Избранное{% if inbox.starred %} · {{inbox.starred}}{% endif %}</a>
+<a href="?mode=cloud&view=telegram" class="{% if inbox.view == 'telegram' %}on{% endif %}">Telegram</a>
+<a href="?mode=cloud&view=sources" class="{% if inbox.view == 'sources' %}on{% endif %}">Источники</a>{% endif %}
+<a href="?mode=journal" class="{% if inbox.mode == 'journal' %}on{% endif %}">Журнал Telegram</a>
+<a href="?mode=check" class="{% if inbox.mode == 'check' %}on{% endif %}">Проверка установки</a>
+<a href="?mode=local" class="{% if inbox.mode == 'local' %}on{% endif %}">На компьютере</a><a href="?mode=demo" class="{% if inbox.mode == 'demo' %}on{% endif %}">Пример</a></div>
+<a class="refresh" href="?mode={{inbox.mode}}&view={{inbox.view}}">↻ Обновить</a></div>{% if inbox.mode == 'journal' %}
+<section class="panel5">
+<div class="headline"><h2>Журнал Telegram ↔ CRM</h2><a href="/crm">Сделки ↗</a></div>
+<form method="post" class="panel5">{% csrf_token %}
+<h2>Nexus Workspace · RC9(1)</h2>
+<p>При включении в Supabase передаются имена клиентов, названия, этапы, даты и следующие действия 150 последних сделок, последние 300 операций с суммами и валютой и все карточки портфолио. Изменения из привязанного Telegram применяются на этом ПК каждые 5 минут, пока открыт Nexus. Удаления с телефона нет.</p>
+{% if inbox.ws51 == 'on' %}
+<fieldset><legend>Планирование</legend>
+<label><input type="checkbox" name="share61" {% if inbox.plan61.share %}checked{% endif %}> Передавать подзадачи, отметки и даты в Workspace</label>
+<label><input type="checkbox" name="alerts61" {% if inbox.plan61.alerts %}checked{% endif %}> Сводка сроков в Telegram раз в день с 09:00 по Киеву. При паузе обмена напоминания по последнему снимку возможны до 48 часов.</label>
+<label><input type="checkbox" name="time71" {% if inbox.plan61.time %}checked{% endif %}> Мобильный таймер и аналитика. Передавать часы, план, итоговые суммы по сделкам, загрузку и прогноз по валютам.</label>
+<label><input type="checkbox" name="weekly71" {% if inbox.plan61.weekly %}checked{% endif %}> Еженедельный отчёт о часах и суммах в личный чат Telegram. Требуется включить аналитику.</label>
+<button name="action" value="plan61">Сохранить планирование</button></fieldset>
+<button name="action" value="now51">Синхронизировать сейчас</button>
+<button name="action" value="off51">Приостановить обмен</button>
+{% elif inbox.ws51 == 'clear' %}<p>Ожидание очистки облачной копии</p>
+{% elif inbox.configured %}<label><input type="checkbox" name="consent" value="yes"> Разрешаю передачу и изменение этих данных</label>
+<button name="action" value="on51">Включить Workspace</button>{% endif %}
+{% if inbox.last51 %}<p role="status">{{inbox.last51.seen.at}} · {% if inbox.last51.fresh == 'cleared' %}Копия удалена{% elif inbox.last51.fresh == 'ok' %}Синхронизировано{% elif inbox.last51.fresh == 'owner' %}Привязка изменилась. Проверьте Telegram и очистите копию перед повторным подключением.{% elif inbox.last51.fresh == 'conflict' %}Проверьте конфликт в Workspace. Версия ПК сохранена.{% else %}Обмен не завершён. Проверьте подключение.{% endif %}</p>{% endif %}
+{% if inbox.ws51 %}<details><summary>Удалить копию из облака</summary><label><input type="checkbox" name="erase" value="yes"> Очистить только Workspace, включая ожидающие изменения. Локальные записи сохранены.</label><button name="action" value="clear51">Очистить и отключить</button></details>{% endif %}
+</form>
+<form method="post" class="panel5">{% csrf_token %}
+<strong>Автосинхронизация статусов</strong>
+<p>Только связанные сделки, каждые 5 минут при открытом Nexus. Оплаты, новые сделки и удаления требуют ручной проверки.</p>
+{% if inbox.auto2 %}<button name="action" value="disable2">Отключить синхронизацию</button> <button name="action" value="now2">Проверить сейчас</button>
+{% elif inbox.configured %}<button name="action" value="enable2">Включить синхронизацию</button>{% endif %}
+{% if inbox.last2 %}<p role="status"><span>Последняя проверка</span> · {{inbox.last2|date:"d.m H:i:s"}} · <span>Изменено</span> {{inbox.stats2.changed|default:0}} · <span>Проверить вручную</span> {{inbox.stats2.review|default:0}}</p>
+{% if inbox.retry2 %}<p role="alert">Обмен прерван. При включённой синхронизации Nexus повторит проверку.</p>{% endif %}{% endif %}
+</form>
+<p>Обновите список после фоновой проверки. Для ручного обмена используйте кнопки сделки.</p>
+<p class="muted">В Telegram передаются только площадка, случайный код, статус и служебные идентификаторы. Имя клиента, заметки, файлы и локальные финансы остаются на компьютере.</p>
+{% if not inbox.configured %}<p>Подключите облако Nexus, чтобы открыть журнал.</p>
+{% elif inbox.notice == 'error' %}<p role="alert">Ошибка синхронизации. Проверьте подключение, дату и журнал Telegram. Обновите список перед повтором.</p>
+{% elif inbox.notice == 'manual' %}<p role="alert">У сделки уже есть часы, таймер или поступление. Сверьте её вручную во избежание двойного учёта.</p>
+{% else %}
+{% if inbox.notice == 'synced' %}<p role="status">Статус синхронизирован. Обновите журнал в Mini App.</p>{% endif %}
+{% if inbox.notice == 'saved' %}<p role="status">Запись перенесена. Откройте сделку для проверки.</p>{% elif inbox.notice == 'changed' %}<p role="alert">Запись изменилась. Сверьте новый вариант.</p>{% elif inbox.notice == 'same' %}<p>Уже перенесено.</p>{% endif %}
+<p class="muted">При оплате укажите дату для поступления и суммарных часов. Расчётные комиссии автоматически не списываются. Удаление записи из бота сохранит локальную сделку.</p>
+{% if inbox.choices %}<details class="panel5"><summary>Из CRM в Telegram</summary>
+<p>Если запись уже есть в Telegram, свяжите её ниже со сделкой того же статуса.</p>
+{% for d in inbox.choices %}
+<form method="post" class="row">{% csrf_token %}<input type="hidden" name="deal" value="{{d.pk}}"><input type="hidden" name="stage" value="{{d.sync_stage}}">
+<a href="/job/{{d.pk}}"><span>Сделка №</span>{{d.pk}} · <span>{{d.stage}}</span></a>
+<select required name="src" aria-label="Площадка"><option value="">Выберите площадку</option>{% for label,src in inbox.platforms %}<option value="{{src}}">{{label}}</option>{% endfor %}</select>
+<button name="action" value="publish">Добавить в журнал Telegram</button></form>
+{% endfor %}</details>{% endif %}
+{% for p in inbox.pending %}<form method="post" class="row">{% csrf_token %}<input type="hidden" name="deal" value="{{p.deal}}"><input type="hidden" name="stage" value="{{p.stage}}"><input type="hidden" name="key" value="{{p.key}}"><span>Нет подтверждения</span> · №{{p.deal}} · {{p.key}} · {{p.stage}} <button name="action" value="retry">Повторить с прежним кодом</button></form>{% endfor %}
+{% for p in inbox.removed %}<p><span>Связь недоступна. Удаления не переносятся.</span> №{{p.deal}} · {{p.key}}</p>{% endfor %}
+{% for row in inbox.journal %}
+<article class="panel5"><div class="headline"><b>{{row.channel}} · {{row.code}}</b><span>{{row.stage}}</span></div>
+{% if row.local %}<p><a href="/job/{{row.local.pk}}">Сделка №{{row.local.pk}} · {{row.local.stage}} ↗</a></p>{% endif %}
+{% if row.state == 'done' %}<p>{{row.revenue}} USD до вычетов · {{row.minutes}} мин</p>{% endif %}
+{% if row.status == 'same' %}<p>Уже перенесено</p>
+{% elif row.status == 'push' or row.status == 'align' %}
+<form method="post" class="row">{% csrf_token %}<input type="hidden" name="deal" value="{{row.local.pk}}"><input type="hidden" name="stage" value="{{row.outbound}}"><input type="hidden" name="key" value="{{row.key}}"><input type="hidden" name="revision" value="{{row.revision}}">
+<button name="action" value="{{row.status}}">{% if row.status == 'align' %}Подтвердить совпадение{% else %}Передать статус в Telegram{% endif %}</button></form>
+{% elif row.status == 'conflict' %}<p>Этапы или суммы расходятся. Проверьте сделку вручную.</p>
+{% else %}
+{% if not row.local and row.candidates %}<form method="post" class="row">{% csrf_token %}<input type="hidden" name="key" value="{{row.key}}"><input type="hidden" name="revision" value="{{row.revision}}"><input type="hidden" name="stage" value="{{row.state}}">
+<select required name="deal" aria-label="Сделка"><option value="">Выберите сделку</option>{% for d in row.candidates %}<option value="{{d.pk}}">№{{d.pk}} · {{d.stage}}</option>{% endfor %}</select>
+<button name="action" value="bind">Связать без копирования</button></form>{% endif %}
+<form method="post" class="row">{% csrf_token %}<input type="hidden" name="key" value="{{row.key}}"><input type="hidden" name="revision" value="{{row.revision}}"><input type="hidden" name="previous" value="{{row.previous}}">
+{% if row.state == 'done' %}<label>Дата оплаты и учёта часов<input required type="date" name="day" min="2000-01-01" max="{{inbox.today}}"></label>{% endif %}
+<button name="action" value="import17">{% if row.local %}Обновить сделку{% else %}Создать сделку{% endif %}{% if row.state == 'done' %} и учесть оплату{% endif %}</button></form>{% endif %}
+</article>
+{% empty %}<h3>Записей пока нет</h3><p>После ручной отправки отклика отметьте его в личном чате бота. Пример команды <code>/work freelancer web01 sent</code>. Выберите собственный код и обновите список. Оценка «Подходит» сама по себе сделку не создаёт.</p>{% endfor %}{% endif %}
+</section></div>
+{% elif inbox.mode == 'check' %}
+
+<section class="panel5">
+<h2>Проверка установки · RC9(1)</h2><p>Сверьте количество сделок с предыдущей версией. Проверка читает данные и не восстанавливает их из копии.</p>
+{% for label,ok,note in inbox.checks %}<div class="signal {% if ok %}ok5{% else %}risk5{% endif %}"><b>{{label}} · {% if ok %}проверено{% else %}требует внимания{% endif %}</b><p>{{note}}</p></div>{% endfor %}
+<h3>Локальный ИИ</h3><p>Проверка генерации и смыслового поиска использует два тестовых запроса к локальной службе Ollama. Интернет и данные заказов для них не нужны. Загрузка моделей может занять несколько минут.</p>
+<form method="post">{% csrf_token %}<button name="action" value="test-local">Проверить Ollama</button></form>
+</section></div>
+{% else %}
+{% if inbox.mode == 'local' %}
+<div class="hero"><strong>Локальная подборка · {{inbox.cards|length}}</strong><p>По вашему профилю и правилам 3.1.1. Показаны до 150 последних активных записей. Данные остаются на компьютере.</p></div>
+{% elif inbox.mode == 'demo' %}
+<div class="hero"><strong>Пример подбора</strong><p>Три вымышленных заказа. Баллы иллюстративные. Пример не отправляется в Telegram.</p></div>
+{% elif not inbox.configured %}
+<div class="hero"><strong>Облако ещё не подключено</strong><p>Локальная версия работает независимо. Закройте приложение и запустите Connect-Cloud.cmd из папки пилота.</p></div>
+{% elif inbox.error %}
+<div class="hero" role="alert"><strong>Не удалось обновить данные</strong><p>Проверьте подключение, ключ и состояние функции. Для привязанного чата второй код не выдаётся.</p></div>
+{% else %}
+<div class="health5"><span class="live {% if inbox.stale %}warn{% endif %}">{% if inbox.stale %}Нет свежего сигнала{% else %}Мониторинг на связи{% endif %}</span><span>Киев · {{inbox.heartbeat|date:"d.m H:i"|default:"нет данных"}}</span></div>
+{% if not inbox.view %}<div class="metrics"><div class="metric"><b>{{inbox.scanned}}</b>Проверено</div><div class="metric"><b>{{inbox.qualified}}</b>Рекомендаций</div><div class="metric"><b>{{inbox.manual}}</b>Уточнить регион</div><div class="metric"><b>{{inbox.ready}} / {{inbox.sources|length}}</b>Источников</div></div>
+{% if inbox.covered81 != None %}<p><span>Площадки в выборке</span> · {{inbox.covered81}} / {{inbox.sources|length}}　<a href="?mode=cloud&view=sources">Состояние источников</a></p>{% endif %}
+{% if inbox.quality.unique %}
+<section class="panel5 n19"><h3>Распределение заказов</h3>
+<div class="stack19" aria-hidden="true"><i style="flex:{{inbox.qualified}};background:#20bf9b"></i><i style="flex:{{inbox.manual}};background:#eeaf43"></i><i style="flex:{{inbox.quality.below}};background:#548cfd"></i><i style="flex:{{inbox.quality.blocked}};background:#7686a3"></i></div>
+<div class="legend19">{% for i in '1234' %}<span>{% if i == '1' %}<b style="color:#20bf9b">● {{inbox.qualified}}</b> Рекомендаций{% elif i == '2' %}<b style="color:#eeaf43">● {{inbox.manual}}</b> Уточнить регион{% elif i == '3' %}<b style="color:#548cfd">● {{inbox.quality.below}}</b> Ниже порога{% else %}<b style="color:#7686a3">● {{inbox.quality.blocked}}</b> С ограничениями{% endif %}</span>{% endfor %}</div></section>{% endif %}
+<style>.stack19{display:flex;height:14px;overflow:hidden;border-radius:8px;margin:15px 0}.legend19{display:flex;flex-wrap:wrap;gap:10px 25px;font-size:14px}.n19 h3{margin:0}@media(prefers-reduced-motion:no-preference){.stack19,.bargraph i span{transform-origin:left;animation:grow19 .6s ease-out}@keyframes grow19{from{transform:scaleX(0)}}#pilot .offer{transition:transform .18s,border-color .18s}#pilot .offer:hover{transform:translateY(-2px);border-color:#518ae2}}</style>
+{% if inbox.quality %}<details class="panel5"><summary>Отбор · {{inbox.quality.unique}} уникальных · {{inbox.quality.duplicates}} повторов</summary>
+<p>Ниже порога · {{inbox.quality.below}} &nbsp; С ограничениями · {{inbox.quality.blocked}}</p>
+{% for reason,n in inbox.quality.reasons %}<div>{{reason}} · {{n}}</div>{% endfor %}
+<p class="muted">Частые причины без учёта лимита и прошлых отправок. См. /quality.</p></details>{% endif %}
+<div class="grid5"><div class="panel5"><div class="headline"><h2>Последний импорт</h2><a href="?mode=cloud&view=sources">Все источники ↗</a></div>
+{% for x in inbox.leaders %}<div class="bargraph"><span>{{x.name}}</span><i><span style="width:{% widthratio x.seen inbox.maxseen 100 %}%"></span></i><b>{{x.seen}}</b></div>{% endfor %}</div>{% endif %}
+{% if not inbox.view or inbox.view == 'telegram' %}
+<section class="panel5"><div class="headline"><b>Telegram · {% if not inbox.linked %}нет привязки{% elif inbox.alerts %}включён{% else %}уведомления приостановлены{% endif %}</b>
+<form method="post">{% csrf_token %}{% if not inbox.linked %}<button name="action" value="pair">Получить код</button>{% elif inbox.alerts %}<button name="action" value="pause">Приостановить</button>{% else %}<a href="?mode=cloud&view=telegram#prefs5">Настроить доставку</a>{% endif %}</form></div>
+<details><summary>Каналы · {{inbox.channels|length}}</summary><div class="chips">{% for name in inbox.channels %}<span>{{name}}</span>{% endfor %}</div></details>
+{% if inbox.conflict2 %}<p role="alert">Настройки изменились. Показаны актуальные значения. Проверьте их перед сохранением.</p>{% endif %}{% if inbox.pin %}<p>В течение 10 минут отправьте @nexus_ai_dropbot в личный чат <code>/start {{inbox.pin}}</code></p>{% endif %}
+<p class="muted"><span>Порог</span> {{inbox.prefs.threshold|default:75}}/100 · <span>До 30 попыток в день</span> · <span>Интервал от 15 минут</span> · <span>Тихие часы по Киеву</span> {{inbox.prefs.from}}–{{inbox.prefs.to}}</p>
+{% for x in inbox.delivery %}<span class="muted">{% if x.state == 'sent' %}Отправлено{% elif x.state == 'pending' %}В очереди{% elif x.state == 'unknown' %}Нет подтверждения{% else %}{{x.state}}{% endif %} · {{x.count}} &nbsp;</span>{% empty %}<p class="muted">Отправок по вакансиям пока нет.</p>{% endfor %}
+{% if not inbox.view %}<p><a href="?mode=cloud&view=telegram">Настройки и расписание ↗</a></p></section></div>{% endif %}{% endif %}
+{% if inbox.voted %}<p role="status">Оценка сохранена. Подборка обновлена.</p>{% elif inbox.gone %}<p role="alert">Карточка уже вышла из подборки.</p>{% elif inbox.saved %}<p role="status">Настройки сохранены. Изменения доставки вступят в силу при следующем запуске.</p>{% endif %}
+{% if inbox.view == 'telegram' %}<section class="panel5"><h2>Оценка реальных заказов</h2>
+{% if inbox.progress %}<div class="headline"><b>Оценено · {{inbox.progress.count}} · первая цель {{inbox.progress.goal}}</b><span>Доступно для оценки · {{inbox.pending}}</span></div>
+<progress style="width:100%;accent-color:#3484ee" max="{{inbox.progress.goal}}" value="{{inbox.progress.count}}"></progress>
+<p>Подходит · {{inbox.progress.yes}} &nbsp; Уточнить · {{inbox.progress.maybe}} &nbsp; Мимо · {{inbox.progress.no}}</p>
+{% for g in inbox.progress.groups %}<div class="headline"><b>{{g.name}}</b><span>{{g.yes}} / {{g.maybe}} / {{g.no}}</span></div>{% endfor %}{% endif %}
+<p>В личном чате бота отправьте <code>/review</code>. Вы получите реальный заказ с кнопками оценки. Повторная оценка заменяет прежнюю. Команда <code>/progress</code> покажет статистику. Пример из /preview в неё не входит.</p>
+<details><summary>Комиссии и журнал откликов · RC9(1)</summary>
+<p>В Telegram откройте <code>/fees</code> для списка кодов и настроек. Пример <code>/fees freelancer 10 15 20</code> задаёт 10% комиссии, $15 расходов и цель $20/ч только для Freelancer.com. Замените числа своими. Для возврата к общему сценарию используйте <code>/fees freelancer reset</code>.</p>
+<p>После ручной подачи заявки запишите <code>/work freelancer web01 sent</code>. Обновите статус тем же кодом, указав won или lost. После оплаты отправьте <code>/work freelancer web01 done 300 12</code>, где 300 — полученные доллары до вычетов, а 12 — фактические часы. Замените web01 своим кодом без данных клиента.</p>
+<p><code>/results</code> покажет конверсию и расчётную ставку по площадкам. Запись в журнале не отправляет сообщение заказчику.</p></details>
+<strong>Расчёт доходности</strong>
+<p>В Telegram откройте /costs для проверки сценария. Пример команды <code>/costs 10 15 20</code> задаёт комиссию 10%, расходы $15 на проект и цель $20/ч для всех площадок. Налоги не включены. Для сброса отправьте /costs reset.</p>
+<p>/day — подборка за сегодня по Киеву. /top — до трёх актуальных вариантов. /rate 300 12 10 15 — разовая проверка для бюджета $300 и 12 часов.</p>
+<p>/saved · избранное в Telegram. /settings · порог и тихие часы.</p><strong>Отклик и портфолио</strong><p>В личном чате Nexus отправьте /preview для примера уведомления. Текст и ссылка копируются отдельно.</p>{% if inbox.prefs.github %}<p>GitHub · {{inbox.prefs.github}}</p>{% endif %}</section><details open id="prefs5"><summary>Настроить облачный отбор</summary>
+<p>Отдельный профиль на сервере. Указывайте только ключевые слова через запятую, без личных данных. До 30 значений на поле. Ноль отключает проверку цены.</p>
+<form method="post">{% csrf_token %}
+<input type="hidden" name="configRev" value="{{inbox.configRev}}"><div class="cloudfields">
+<label>Подтверждённые навыки<input name="skills" placeholder="Python, n8n" value="{{inbox.prefs.skills|join:', '}}"></label>
+<label>Регионы<input name="regions" placeholder="Ukraine, Europe" value="{{inbox.prefs.regions|join:', '}}"></label>
+<label>Форматы<input name="types" placeholder="contract, project" value="{{inbox.prefs.types|join:', '}}"></label>
+<label>Знакомые задачи<input name="deliverables" value="{{inbox.prefs.deliverables|join:', '}}"></label>
+<label>Темы портфолио<input name="portfolio" value="{{inbox.prefs.portfolio|join:', '}}"></label>
+<label>Исключения<input name="exclude" value="{{inbox.prefs.exclude|join:', '}}"></label>
+<label>Порог Telegram<input name="threshold" required type="number" min="65" max="100" value="{{inbox.prefs.threshold|default:75}}"></label>
+<label>Минимум USD за час<input name="hourlyUSD" type="number" min="0" required value="{{inbox.prefs.hourlyUSD|default:0}}"></label>
+<label>Минимум USD за проект<input name="projectUSD" type="number" min="0" required value="{{inbox.prefs.projectUSD|default:0}}"></label>
+<label>Тихие часы с (Киев)<input name="from" type="number" min="0" max="23" required value="{{inbox.prefs.from|default_if_none:23}}"></label>
+<label>Тихие часы до<input name="to" type="number" min="0" max="23" required value="{{inbox.prefs.to|default_if_none:8}}"></label>
+</div>
+<label><input type="checkbox" name="ai" {% if inbox.ai %}checked{% endif %}> Cloudflare AI для разрешённых источников</label>
+<label><input type="checkbox" name="alerts" {% if inbox.alerts %}checked{% endif %} {% if not inbox.linked %}disabled{% endif %}> Уведомления в привязанный чат</label>
+<button name="action" value="config">Сохранить на сервере</button></form></details>
+</section>{% endif %}
+{% if inbox.view == 'sources' %}<section class="panel5"><details open><summary>Состояние источников{% if inbox.warnings %} · требуют внимания ({{inbox.warnings}}){% endif %}</summary>
+{% for s in inbox.sources %}<div class="headline source"><b>{{s.name}}</b>{% if s.sample == False %}<small>Нет записей в выборке</small>{% endif %}<span>{{s.status}}{% if s.external_ai %} · AI{% endif %} · {{s.seen}} записей · {{s.success|date:"d.m H:i"|default:"нет импорта"}}</span></div>{% endfor %}</details></section>{% elif not inbox.view and inbox.warnings %}<p><a class="risk5" href="?mode=cloud&view=sources">Требуют внимания · {{inbox.warnings}} ↗</a></p>{% endif %}
+{% endif %}
+{% if inbox.view != 'telegram' and inbox.view != 'sources' %}
+{% if inbox.mode == 'cloud' and inbox.configured and not inbox.error %}
+<div class="headline"><h2>{% if inbox.view == 'star' %}С оценкой «Подходит»{% else %}Подборка для проверки{% endif %}</h2><span class="muted">{{inbox.cards|length}} карточек · до 30 лучших</span></div>
+{% if inbox.view == 'star' %}{% if inbox.prev2 %}<a href="?mode=cloud&view=star&page={{inbox.prev2}}">← Назад</a>{% endif %} {% if inbox.next2 %}<a href="?mode=cloud&view=star&page={{inbox.next2}}">Далее →</a>{% endif %}<p class="muted">Здесь все активные заказы с оценкой «Подходит». <a href="/feed?saved=1">Локальные сделки ↗</a></p>{% elif inbox.manual %}<p>Для части проектов нужно уточнить доступность из Украины. Эти проекты учитываются отдельно от рекомендаций.</p>{% elif not inbox.qualified %}<p>Пока нет рекомендаций. Ниже можно вручную проверить близкие совпадения и причины снижения балла.</p>{% endif %}
+{% endif %}
+{% if inbox.cards %}
+<details class="panel5 calc23"><summary>Рассчитать цену проекта</summary>
+<p class="muted">Введите свои условия. Резерв увеличивает только время. Суммы до налогов.</p>
+<div class="cost23">
+<label>Часы<input inputmode="decimal" placeholder="6"></label>
+<label>Цель USD/ч<input inputmode="decimal" placeholder="20"></label>
+<label>Комиссия %<input inputmode="decimal" value="0"></label>
+<label>Расходы USD<input inputmode="decimal" value="0"></label>
+<label>Резерв %<input inputmode="decimal" value="0"></label>
+</div><output aria-live="polite"></output></details>
+<label class="mini23"><input type="checkbox" id="micro23"> Точечные задачи</label>
+<div class="filters">
+<label>Поиск в подборке<input type="search" id="rq" placeholder="Навык, название, регион"></label>
+<label>Источник<select id="rs"><option value="">Все источники</option></select></label>
+<label>Моя оценка<select id="rm"><option value="all">Все карточки</option><option value="">Без оценки</option><option value="yes">Подходит</option><option value="maybe">Уточнить</option><option value="no">Не подходит</option></select></label>
+<label>Сортировка<select id="sort5"><option value="rank">По рейтингу</option><option value="floor">По нижней оценке $/ч</option><option value="date">Сначала свежие</option><option value="safe">Без флагов выше</option></select></label>
+<button type="button" id="resetReview">Сбросить фильтры</button>
+</div>
+<div class="muted" role="status" id="reviewCount"></div>
+<div class="muted">{% if inbox.mode == 'cloud' %}Нажмите «Сохранить» под оценкой. До 500 последних оценок учитываются в облаке. «Уточнить» и «Не подходит» отключают уведомления по этой карточке. Часы — ориентир по типу задачи.{% else %}Отметки действуют до закрытия вкладки.{% endif %}</div>
+{% endif %}
+{% for j in inbox.cards %}
+<div class="offer" data-small="{% if j.brief.small %}1{% else %}0{% endif %}" data-floor="{{j.floor}}" data-time="{{j.date|date:'U'|default:0}}" data-flags="{{j.flags|length}}" {% if j.ref %}data-cloud="1" data-vote="{{j.vote}}"{% endif %} data-source="{{j.name}}" data-key="{{j.url|default:j.title}}"><div class="grade" style="--score:{{j.points}}%;--tone:{% if j.points >= 75 %}var(--green){% elif j.points >= 50 %}var(--warn){% else %}var(--mut){% endif %}" title="Оценка из 100">{{j.points}}</div><div>
+<div class="muted">{% if j.startup %}<a href="https://startup.jobs/" target="_blank" rel="noopener noreferrer">Startup Jobs</a>{% else %}{{j.name}}{% endif %} · {{j.date|date:"d.m H:i"|default:"без даты"}} · {{j.region|default:"регион не указан"}}</div>
+<h3 {% if inbox.mode != "demo" %}data-raw{% endif %}>{% if j.startup %}<a href="{{j.url}}" target="_blank" rel="noopener noreferrer">{{j.title}}</a>{% else %}{{j.title}}{% endif %}</h3>
+{% if j.company %}<div data-raw>{{j.company}} · {{j.conditions}}</div>{% endif %}
+{% if j.format %}<div class="muted">Оценка Nexus · {{j.format}}{% if j.recommended %} · Рекомендуется{% else %} · На проверку{% endif %}</div>{% endif %}<b class="money5">{{j.money|default:"Цена не указана"}}</b>
+{% if j.name == 'Dev Global Jobs' %}<a href="https://devglobaljobs.com" target="_blank" rel="noopener">Powered by Dev Global Jobs</a>{% endif %}<div class="skill5">{{j.summary}}</div>
+{% if j.brief %}<div class="fit23"><strong>Готовность отклика</strong> <b>{{j.brief.hits}}/4</b>
+<span data-ok="{{j.brief.focus|yesno:'1,0'}}">Задача в названии</span>
+<span data-ok="{{j.brief.proof|yesno:'1,0'}}">Пример GitHub</span>
+<span data-ok="{{j.brief.budget|yesno:'1,0'}}">Цена и период</span>
+<span data-ok="{{j.brief.region|yesno:'1,0'}}">Регион</span></div>{% endif %}
+{% with v=j.brief.price %}{% if v %}<div style="border-left:3px solid #19b69c;background:#19b69c12;padding:12px 16px;border-radius:8px;margin:12px 0">
+<b>{% if v.conditional %}Если оплата за проект{% else %}Ориентир за проект{% endif %}</b>
+<strong style="display:block;font-size:21px;font-variant-numeric:tabular-nums">${{v.min|floatformat:2}}–${{v.max|floatformat:2}}</strong>
+{{v.hours.0}}–{{v.hours.1}} <span>часов</span> · ${{v.target}}/<span>час</span> · <span>Комиссия</span> {{v.fee}}% · <span>Расходы</span> ${{v.expenses}} · <span>До налогов</span></div>{% endif %}{% endwith %}
+{% if j.econ %}<div style="padding:12px 15px;border:1px solid #548acf66;border-radius:12px;background:#3989ef0c;margin:10px 0;overflow-wrap:anywhere">
+<b>{{j.econ.effort}}</b><div style="margin:6px 0;font-variant-numeric:tabular-nums">{{j.econ.line}}</div>
+<div class="muted">{{j.econ.support}}</div></div>{% endif %}
+{% if j.draft %}<details class="draft22"><summary>Черновик отклика</summary><textarea data-raw rows="4" aria-label="Черновик отклика">{{j.draft}}</textarea><div class="actions22"><button type="button" class="copy22">Скопировать отклик</button><button type="button" class="reset22">Вернуть исходный текст</button><output aria-live="polite"></output></div><small>Проверьте текст и отправьте вручную. Правки действуют до ухода со страницы.</small></details>{% endif %}
+{% for detail in j.details %}<div class="signal {% if 'Высокая' in detail or 'Низкая верхняя' in detail or 'Уточнить' in detail %}risk5{% elif 'ЕЦБ' in detail or 'ИИ может' in detail %}ok5{% endif %}">{{detail}}</div>{% endfor %}
+{% if j.scope %}<p>{{j.scope}}</p>{% endif %}
+{% if j.analysis %}<section role="status"><b>Локальная оценка ИИ по карточке</b><div style="white-space:pre-wrap">{{j.analysis}}</div></section>{% endif %}
+{% for f in j.flags %}<span class="flag">{{f}}</span>{% endfor %}
+{% if j.risk %}<details><summary>Вопрос от AI</summary>{{j.risk}}<br>«{{j.evidence}}»</details>{% endif %}
+</div><div class="decision">{% if j.ref %}<form method="post" style="display:grid;gap:8px;min-width:0">{% csrf_token %}<input name="ref" type="hidden" value="{{j.ref}}">{% endif %}<label>Моя оценка<select name="mark" aria-label="Оценка — {{j.title}}"><option value="">Без оценки</option><option value="yes">Подходит</option><option value="maybe">Уточнить</option><option value="no">Не подходит</option></select></label>{% if j.ref %}<button name="action" value="feedback">Сохранить</button></form>
+{% if not j.no_ai %}<form method="post">{% csrf_token %}<input name="ref" type="hidden" value="{{j.ref}}"><button name="action" value="estimate">Разбор Ollama</button></form>{% endif %}{% endif %}{% if j.url %}<a class="go" href="{{j.url}}" rel="noreferrer noopener" {% if inbox.mode != 'local' %}target="_blank"{% endif %}>Открыть ↗</a>{% endif %}</div></div>
+{% empty %}
+{% if inbox.mode == 'local' %}<section><h2>Пока нет активных записей</h2><p>Заполните <a href="/profile">профиль</a> и обновите доступные источники в разделе <a href="/sources">Интеграции</a>.</p></section>
+{% elif inbox.view == 'star' and not inbox.error and inbox.configured %}<p>Нет активных избранных заказов. <a href="?mode=cloud&view=smart">Выбрать заказы ↗</a></p>{% elif inbox.configured and not inbox.error %}<p>В текущей подборке нет предложений с оценкой от 20 баллов. Проверьте состояние источников.</p>{% endif %}
+{% endfor %}{% endif %}</div>
+
+{% if inbox.cards %}
+<script>
+(()=>{
+ const byId=id=>document.getElementById(id)
+ const query=byId('rq'), src=byId('rs'), mark=byId('rm'), out=byId('reviewCount')
+ const rows=Array.from(document.querySelectorAll('#pilot .offer'))
+ const small=byId('micro23');if(small)small.onchange=draw
+ const sort=byId('sort5')
+ if(sort)sort.onchange=()=>{
+   const sorted=[...rows]
+   if(sort.value==='floor'){
+     const value=el=>el.dataset.floor?Number(el.dataset.floor):-Infinity
+     sorted.sort((a,b)=>value(b)-value(a))
+   }
+   if(sort.value==='date')sorted.sort((a,b)=>Number(b.dataset.time)-Number(a.dataset.time))
+   if(sort.value==='safe')sorted.sort((a,b)=>Number(a.dataset.flags)-Number(b.dataset.flags))
+   for(const item of sorted)item.parentNode.appendChild(item)
+ }
+ const lower=s=>s.toLowerCase().trim()
+ const sources=new Set()
+ let temporary=false
+ function draw(){
+   let shown=0,done=0,yes=0
+   for(const row of rows){
+     const d=row.dataset
+     row.hidden=!!((small?.checked&&d.small!=='1')||(src.value && src.value!==d.source)||(mark.value!=='all' && mark.value!==d.mark)||!d.search.includes(lower(query.value)))
+     if(!row.hidden)shown++
+     if(d.mark)done++
+     if(d.mark==='yes')yes++
+   }
+   if(document.documentElement.lang==="en"){out.textContent=(shown?"Showing "+shown+" of "+rows.length:"No matches. Clear your filters")+" · Rated "+done+" · Good matches "+yes+(temporary?" · Storage unavailable. Ratings expire on refresh.":"");return}
+   out.textContent=(shown?'Показано '+shown+' из '+rows.length:'Нет совпадений. Сбросьте фильтры')+' · Оценено всего '+done+' · Подходит '+yes+(temporary?' · Хранилище недоступно, оценки до обновления':'')
+ }
+ for(const row of rows){
+   const d=row.dataset, input=row.querySelector('select')
+   sources.add(d.source)
+   d.search=lower(row.children[1].textContent)
+   const key='nexus.review.2.'+JSON.stringify([d.source,d.key])
+   if(d.cloud){
+     input.value=d.mark=d.vote||''
+     input.onchange=()=>{out.textContent='Нажмите «Сохранить», чтобы применить оценку'}
+     continue
+   }
+   let saved=''
+   try{saved=sessionStorage.getItem(key)||''}catch{temporary=true}
+   input.value=d.mark=['yes','maybe','no'].includes(saved)?saved:''
+   input.onchange=()=>{
+     d.mark=input.value
+     try{if(d.mark)sessionStorage.setItem(key,d.mark);else sessionStorage.removeItem(key)}catch{temporary=true}
+     draw()
+   }
+ }
+ for(const name of sources)src.add(new Option(name,name))
+ document.addEventListener("nx-language",draw)
+ query.oninput=src.onchange=mark.onchange=draw
+ byId('resetReview').onclick=()=>{if(small)small.checked=false;query.value=src.value='';mark.value='all';if(sort){sort.value='rank';sort.onchange()}draw();query.focus()}
+ draw()
+})()
+
+</script>
+<script>
+(()=>{
+function quote23(hours,target,fee,expenses,reserve){
+ const nums=[hours,target,fee,expenses,reserve].map(x=>String(x).trim().replace(',','.'))
+ if(nums.some(x=>!/^\d{1,6}(?:\.\d{1,2})?$/.test(x)))return null
+ const [h,t,f,e,b]=nums.map(x=>BigInt(Math.round(Number(x)*100)))
+ if(!h||!t||h>1000000n||t>1000000n||f>=10000n||b>10000n)return null
+ const div=10000n*(10000n-f)
+ const price=r=>Number((100n*h*t*(10000n+r)+e*100000000n+div-1n)/div)/100
+ return [price(0n),price(b)]
+}
+ const calc=document.querySelector?.('.calc23')
+ if(calc){
+   const update=()=>{
+    const pair=quote23(...Array.from(calc.querySelectorAll('input'),i=>i.value))
+    const en=document.documentElement.lang==='en'
+    calc.querySelector('output').textContent=pair?(en?'Minimum':'Минимум')+' $'+pair[0].toFixed(2)+(en?' · With buffer':' · С резервом')+' $'+pair[1].toFixed(2):(en?'Check hours, rate and costs. Fee must be under 100%.':'Проверьте часы, ставку и расходы. Комиссия должна быть меньше 100%.')
+   }
+   calc.oninput=update;document.addEventListener('nx-language',()=>{if(calc.querySelector('output').textContent)update()})
+ }
+ const dirty22=new Set()
+ const lang22=(ru,en)=>document.documentElement.lang==='en'?en:ru
+ document.querySelectorAll('.draft22').forEach(box=>{
+   const t=box.querySelector('textarea'),o=box.querySelector('output')
+   function update(){o.textContent=String(t.value.length);if(t.value===t.defaultValue)dirty22.delete(t);else dirty22.add(t)}
+   t.addEventListener('input',update);update()
+   box.querySelector('.reset22').onclick=()=>{if(t.value!==t.defaultValue&&confirm(lang22('Отменить правки?','Discard edits?'))){t.value=t.defaultValue;update()}}
+   box.querySelector('.copy22').onclick=async()=>{
+     const text=t.value
+     try{await navigator.clipboard.writeText(text);if(t.value===text)o.textContent=lang22('Скопировано','Copied')}
+     catch{t.focus();t.select();o.textContent=lang22('Нажмите Ctrl+C','Press Ctrl+C')}
+   }
+ })
+ window.addEventListener('beforeunload',e=>{if(dirty22.size){e.preventDefault();e.returnValue=''}})
+})();
+</script>
+{% endif %}
+
+{% endif %}

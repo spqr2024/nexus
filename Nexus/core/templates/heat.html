@@ -1,0 +1,3 @@
+<div class="nxscroll"><div class="heat31"><span></span>{% for h in ins.hours %}<small>{{h}}</small>{% endfor %}
+{% for day,hours in rows %}<b>{{day}}</b>{% for h,n,pct in hours %}<button type="button" title="{{day}} · {{h}} ч · {{unit}} {{n}}" aria-label="{{day}} · {{h}} ч · {{unit}} {{n}}" style="--power:{{pct}}%" onclick="this.closest('.nxscroll').nextElementSibling.textContent=this.title">{% if n %}{{n}}{% endif %}</button>{% endfor %}{% endfor %}</div></div>
+<small role="status">{% if maximum %}Максимум в ячейке · {{maximum}}. Нажмите ячейку для детализации.{% else %}За период нет событий.{% endif %}</small>

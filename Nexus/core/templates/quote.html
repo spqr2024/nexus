@@ -1,0 +1,15 @@
+<details lang="en"><summary>Check a fixed-price quote</summary>
+<p>Use one currency for all amounts. Include testing and handover in your hours. Enter your actual fees. The higher of the percentage and minimum fee applies. The buffer applies to maximum hours. This calculation stays in the browser.</p>
+<form data-cap="{{row.cap}}" data-unit="{{row.unit}}" class="quote" autocomplete="off" onsubmit="return false">
+<div class="cols">
+<label>Proposed price<input name="price" type="number" min="0.01" step="0.01" required value="{{d.estimate.price}}"></label>
+<label>Currency<input name="unit" required pattern="[A-Za-z]{3}" maxlength="3" value="{% firstof row.unit d.estimate.currency p.data.currency '' %}"></label>
+<label>Minimum hours<input name="lo" type="number" step="any" min="0.01" required value="{% firstof d.estimate.low a.low '' %}"></label>
+<label>Maximum hours<input name="hi" type="number" step="any" min="0.01" required value="{% firstof d.estimate.high a.high '' %}"></label>
+<label>Platform fee (%)<input name="fee" type="number" min="0" max="100" step="any" required value="0"></label>
+<label>Minimum platform fee (same currency)<input name="floorFee" type="number" min="0" step="any" required value="0"></label>
+<label>Extra time buffer (%)<input name="buffer" type="number" min="0" max="500" step="any" required value="20"></label>
+<label>Other costs<input name="cost" type="number" step="any" min="0" required value="{{d.estimate.cost|default:'0'}}"></label>
+<label>Target rate per hour<input name="targetRate" type="number" step="any" min="0.01" value="{% if row.unit == p.data.currency or not row and not d.estimate.currency or not row and d.estimate.currency == p.data.currency %}{{p.data.rate}}{% endif %}"></label>
+</div><button>Calculate</button> <output aria-live="polite"></output>
+</form></details>

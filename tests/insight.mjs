@@ -1,0 +1,31 @@
+import {price,insight,refreshFX} from '../supabase/functions/nexus/insight.mjs'
+import assert from 'node:assert/strict'
+let p={interests:['website'],threshold:75}
+await refreshFX(async()=>[],p,async()=>new Response("<Cube time='"+new Date().toISOString().slice(0,10)+"'><Cube currency='USD' rate='1.1'/><Cube currency='INR' rate='88'/></Cube>"))
+assert.equal(price('₹1000 - ₹3000 INR',p.fx).high,37.5)
+assert.equal(price('$2 - $8 USD').period,'')
+assert.equal(price('$1,000 - $2,000 USD').high,2000)
+assert.equal(price('₹1000 INR',{...p.fx,date:'2000-01-01'}).low,undefined)
+assert.equal(price('$900').high,undefined)
+const rank=(money,body='',prefs={})=>insight({cluster:'abc',payload:{title:'Website development',body,money},rating:{points:80,format:'Заказ',skills:['website'],flags:[]}}, {...p,...prefs}).rating
+assert.equal(rank('$2 - $8 USD').review,false)
+assert.equal(rank('$300 USD fixed').review,true)
+assert.equal(rank('$300 USD fixed','pay a registration fee').review,false)
+assert.equal(rank('$300 USD fixed','',{votes:{abc:{mark:'no',skills:['website']}}}).review,false)
+assert.equal(rank('$300 USD fixed','',{votes:{x:{mark:'yes',skills:['website']}}}).points,84)
+assert.equal(rank('₹1000 INR fixed','',{projectUSD:50}).review,false)
+assert.equal(rank('$5 USD hourly','',{hourlyUSD:8}).review,false)
+console.log('12 price, feedback and risk tests passed')
+import {topics,taste} from '../supabase/functions/nexus/insight.mjs'
+assert.deepEqual(topics(['websites','web development','wordpress']),['wordpress'])
+assert.equal(rank('$300 USD fixed','',{votes:{x:{mark:'no',skills:['website','shopify']}}}).points,83)
+assert.equal(rank('$300 USD fixed','',{votes:{abc:{mark:'yes',skills:['website']}}}).points,83)
+assert.match(taste({x:{mark:'yes',skills:['wordpress','website']}}),/Чаще подходят · wordpress/)
+assert.match(taste(null),/Пока нет предпочтений/)
+assert.ok(rank('$300 USD').summary.some(x=>x.includes('Если это цена')&&x.includes('$7.50–$25.00')))
+for(const money of ['$300 USD monthly','$300 USD daily','From $300 USD','$300','$300 USD +'])assert.ok(!rank(money).summary.some(x=>x.includes('/ч до вычетов')))
+assert.ok(rank('$15 USD/hr').summary.some(x=>x.includes('$15.00/ч')))
+assert.equal(rank('$300 USD','SaaS Growth Marketing Manager').review,false)
+assert.equal(rank('$300 USD','Block grabber website').review,false)
+assert.ok(rank('$300 USD','online store checkout').summary.some(x=>x.includes('по этапам')))
+console.log('RC10 budget, role and scope OK')

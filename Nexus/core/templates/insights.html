@@ -1,0 +1,50 @@
+<section data-module="funnel" data-title="Воронка"><div class="head"><h2>Воронка продаж</h2><a href="/crm">Открыть CRM</a></div>
+<p class="caption">Первая отправка группы за выбранный период. Откройте этап, чтобы перейти к сделкам.</p>
+{% for level in ins.levels %}<details class="level31"><summary><span>{{level.name}}</span><span class="rail31"><i style="width:{{level.width}}%"></i></span><b>{{level.ids|length}}</b><small>{% if not forloop.first %}−{{level.lost}}{% endif %}</small></summary><div class="row">{% for pk in level.ids %}<a href="/job/{{pk}}">№ {{pk}}</a>{% empty %}Нет сделок{% endfor %}</div></details>{% endfor %}
+<small>Последний этап требует и победы, и поступления. Разница показывает, сколько групп ещё не дошли до следующего этапа.</small></section>
+<section data-module="heat" data-title="Тепловая карта"><div class="head"><h2>Тепловая карта</h2><small>Киев · по часам</small></div>
+<div class="row"><button type="button" id="pubSwitch" aria-pressed="true">Публикации</button><button type="button" id="sentSwitch" aria-pressed="false">Отправки</button></div>
+<div id="pubHeat"><p class="caption">Время публикации активных объявлений из локальной ленты за выбранный период. Загрузка в Nexus могла произойти позже.</p>
+{% include "heat.html" with rows=ins.pubs maximum=ins.top unit="публикаций" %}</div>
+<div id="sentHeat" hidden><p class="caption">Все ручные отметки отправки за выбранный период.</p>
+{% include "heat.html" with rows=ins.heat maximum=ins.peak unit="отправок" %}</div>
+<script>
+(()=>{
+const p=document.getElementById('pubSwitch'),s=document.getElementById('sentSwitch');
+function show(first){
+ document.getElementById('pubHeat').hidden=!first;document.getElementById('sentHeat').hidden=first;
+ p.setAttribute('aria-pressed',first);s.setAttribute('aria-pressed',!first)
+}
+p.onclick=()=>show(true);s.onclick=()=>show(false)
+})();
+</script></section>
+<section data-module="platforms" data-title="Площадки"><div class="head"><h2>Рейтинг площадок</h2><button id="more31" type="button">Показать все 22</button></div>
+<p class="caption">Первые 20 по числу оплаченных групп, затем по победам, ответам и отправкам. Без отправок место не присваивается. Название в каталоге не означает подключение API.</p>
+<div class="nxscroll"><table class="nxmatrix platforms31"><thead><tr><th>Площадка</th><th>Отправки</th><th>Ответы</th><th>Победы</th><th>Оплаты</th><th>Доля оплат</th><th>Итог {{dash.currency}}</th></tr></thead><tbody>
+{% for item in ins.platforms %}<tr {% if forloop.counter > 20 %}class="extra31" hidden{% endif %}><th data-raw><small>{{item.rank|default:"—"}}</small> {{item.name}}</th><td>{{item.sent}}</td><td>{{item.reply}}</td><td>{{item.won}}</td><td>{{item.paid}}</td><td>{% if item.sent %}{{item.rate}}%{% else %}—{% endif %}</td><td>{% if item.transactions %}{{item.net|floatformat:2}}{% else %}—{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% for item in ins.other %}<p>{{item.name}} · вне рейтинга · отправлено {{item.sent}} · с оплатой {{item.paid}}{% if item.transactions %} · {{item.net|floatformat:2}} {{dash.currency}}{% endif %}</p>{% endfor %}
+<small>Оплаты — доля и число групп с поступлением в любой валюте после отправки. Итог — денежные операции в выбранной валюте за период. Отметить площадку ручной сделки можно в её карточке.</small>
+<script>document.getElementById('more31').onclick=function(){let rows=document.querySelectorAll('.extra31'),all=rows[0].hidden;rows.forEach(x=>x.hidden=!all);this.textContent=all?'Первые 20':'Показать все 22'}</script></section>
+<section data-module="fields" data-title="Специализации"><h2>Карта специализаций</h2>
+<p class="caption">Выберите специализацию в карточке сделки. Отправки относятся к первой сделке группы, деньги — к сделке с операцией.</p>
+<div class="map31">{% for c in ins.cats %}<div><h3>{{c.name}}</h3><strong class="{% if c.net < 0 %}loss31{% endif %}">{% if c.transactions %}{{c.net|floatformat:2}} {{dash.currency}}{% else %}Нет операций{% endif %}</strong>
+<span class="rail31"><i style="width:{{c.width}}%;{% if c.net < 0 %}background:#f56888{% endif %}"></i></span>
+<small>{{c.sent}} отправок · {{c.won}} побед · {{c.paid}} с оплатой</small></div>{% empty %}<p>Нет отправок и платежей за период.</p>{% endfor %}</div></section>
+{% with c=ins.cash %}
+<section data-module="cash" data-title="Календарь и прогноз" id="cash31"><div class="head"><h2>Календарь заработка</h2>
+<form class="row" action="/overview#cash31"><input type="hidden" name="days" value="{{dash.days}}"><input type="hidden" name="currency" value="{{dash.currency}}"><input type="month" name="month" aria-label="Месяц" value="{{c.month|date:'Y-m'}}" min="2000-01">
+{% if c.units %}<select name="calunit" aria-label="Валюта календаря">{% for unit in c.units %}<option {% if unit == c.unit %}selected{% endif %}>{{unit}}</option>{% endfor %}</select>{% endif %}<button>Применить</button></form></div>
+<div class="meters31"><div><small>Факт за месяц</small><b>{% if c.unit %}{{c.net|floatformat:2}} {{c.unit}}{% else %}—{% endif %}</b></div><div><small>Прогноз к концу месяца</small><b>{% if c.forecast != None %}{{c.forecast|floatformat:2}} {{c.unit}}{% else %}—{% endif %}</b></div></div>
+<p class="caption">Прогноз для текущего месяца · факт плюс средний дневной результат за {{c.n}} завершённых дней × {{c.remaining}} оставшихся дней. Нужно от 7 дней истории и 3 дней с операциями в выбранной валюте. Сейчас таких дней {{c.active}}. Это оценка при сохранении темпа.</p>
+<div class="nxscroll"><div class="calendar31">{% for day,hrs in ins.heat %}<small>{{day}}</small>{% endfor %}{% for _ in c.blank %}<span></span>{% endfor %}
+{% for cell in c.days %}<button type="button" {% if not cell.rows %}disabled{% endif %} class="{% if cell.today %}today31{% endif %} {% if cell.net < 0 %}loss31{% elif cell.net > 0 %}plus31{% endif %}" data-day="{{cell.day.day}}">{{cell.day.day}}<b>{% if cell.rows %}{{cell.net|floatformat:2}}{% else %}—{% endif %}</b></button>{% endfor %}</div></div>
+{% for cell in c.days %}{% if cell.rows %}<div id="day31-{{cell.day.day}}" hidden><h3>{{cell.day|date:"d.m.Y"}} · {{c.unit}}</h3>Поступления {{cell.inc|floatformat:2}} · Расходы {{cell.cost|floatformat:2}}<div class="row">{% for pk,amt in cell.rows %}<a href="/job/{{pk}}">№ {{pk}} · {{amt|floatformat:2}}</a>{% endfor %}</div></div>{% endif %}{% endfor %}
+<small>Нажмите день с операциями для просмотра сделок. Календарь имеет собственный период и валюту.</small>
+<script>
+document.querySelectorAll('.calendar31 button:enabled').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('[id^="day31-"]').forEach(d=>d.hidden=d.id!=='day31-'+b.dataset.day);
+ document.querySelectorAll('.calendar31 button:enabled').forEach(t=>t.setAttribute('aria-pressed',t===b))
+})
+</script></section>
+{% endwith %}

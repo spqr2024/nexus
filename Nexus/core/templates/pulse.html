@@ -1,0 +1,11 @@
+<div class="pulse31">
+<div class="row space"><h2>AI-монитор</h2><a href="/ai">Диагностика</a></div>
+<p class="muted">{% if monitor.paused %}Пауза{% else %}Очередь разрешена{% endif %} · {% now "H:i:s" %} · Киев</p>
+<div class="meters31">{% for key in 'qrde' %}<div><small>{% cycle 'В очереди' 'В работе' 'Готово' 'Ошибки' %}</small><b>{% cycle monitor.queue monitor.running monitor.done monitor.errors %}</b></div>{% endfor %}</div>
+<small>Выбраны в профиле</small>{% for model in monitor.models %}<p data-raw>{{model}}</p>{% endfor %}
+<details><summary>Последняя диагностика моделей</summary><p {% if monitor.diagnostics %}data-raw{% endif %}>{{monitor.diagnostics|default:"Проверка ещё не запускалась"}}</p></details>
+<h3>Медиана обработки</h3>
+{% for label,n,seconds in monitor.samples %}<div class="row space">{{label}} · {{n}} <b>{{seconds}} с</b></div>{% empty %}<small>Появится после успешного выполнения AI-задач в 3.1.</small>{% endfor %}
+<p class="muted">До 100 последних замеров, без ожидания очереди. Счётчики отражают сохранённые задачи.</p>
+</div>
+<div><h2>Лента событий</h2><div class="stream31">{% for at,pk,label in activity %}<div><time>{{at|date:"d.m H:i"}}</time><span>{{label}}</span>{% if pk %}<a href="/job/{{pk}}">№ {{pk}}</a>{% endif %}</div>{% empty %}<p>Событий пока нет.</p>{% endfor %}</div></div>

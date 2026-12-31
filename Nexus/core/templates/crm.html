@@ -1,0 +1,40 @@
+<p><a href="/monitoring?mode=journal">Перенести записи из Telegram ↗</a></p>
+{% if calendar61 %}<section id="calendar61"><div class="row space"><h2>Календарь · {{calendar61.current|date:"m.Y"}}</h2><a href="?month61={{calendar61.prev|date:'Y-m'}}#calendar61">← Назад</a><a href="/crm#calendar61">Сегодня</a><a href="?month61={{calendar61.next|date:'Y-m'}}#calendar61">Вперёд →</a></div>
+<small>Сроки и подзадачи в выборке · ↗ следующий контакт. Переход между месяцами сбрасывает фильтры.</small>
+<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px"><b>Пн</b><b>Вт</b><b>Ср</b><b>Чт</b><b>Пт</b><b>Сб</b><b>Вс</b>
+{% for day in calendar61.days %}<div style="padding:7px;border-radius:10px;background:#808ba216;min-height:62px;overflow-wrap:anywhere;{% if day.now %}outline:2px solid #7297ff{% elif day.outside %}opacity:.6{% endif %}"><b>{{day.date.day}}</b>{% for pk,title in day.items %}<br><a href="/job/{{pk}}#check61" title="{{title}}">{% if day.late %}⚠ {% endif %}{{title|truncatechars:32}}</a>{% endfor %}</div>{% endfor %}</div></section>{% endif %}
+<div class="tiles6" aria-label="В текущей выборке">
+<div><small>Сделок в выборке</small><b>{{deals|length}}</b></div>
+<div><small>Клиентов</small><b>{{people|length}}</b></div>
+<a class="good6" href="?when=Today&amp;find={{filters.find|urlencode}}&amp;stage={{filters.stage|urlencode}}{% if filters.sent %}&amp;sent=on{% endif %}"><small>Сегодня ↗</small><b>{{today_count}}</b></a>
+<a class="{% if overdue_count %}late6{% endif %}" href="?when=Overdue&amp;find={{filters.find|urlencode}}&amp;stage={{filters.stage|urlencode}}{% if filters.sent %}&amp;sent=on{% endif %}"><small>Просрочено ↗</small><b>{{overdue_count}}</b></a></div>
+<section lang="en">
+<h2>{% if page == "crm" %}Order pipeline{% else %}Client directory{% endif %}</h2>
+<form method="post" class="row">{% csrf_token %}
+<label>Client label<input required name="client" maxlength="140"></label>
+<label>Project label<input required name="title" maxlength="140"></label>
+<button name="action" value="lead">Add lead</button></form>
+<p>Use your own labels. Keep private contact details and third-party briefs out of the CRM.</p>
+<form class="row"><input name="find" aria-label="Search" placeholder="Client, project or next action" value="{{filters.find}}">
+<select name="stage"><option value="">All stages</option>{% for s in stages %}<option {% if filters.stage == s %}selected{% endif %}>{{s}}</option>{% endfor %}</select>
+<select name="when" aria-label="Срок действия"><option value="">Все сроки</option><option value="Today" {% if filters.when == 'Today' %}selected{% endif %}>Сегодня</option><option value="Overdue" {% if filters.when == 'Overdue' %}selected{% endif %}>Просрочено</option></select>
+<label><input type="checkbox" name="due" {% if filters.due %}checked{% endif %}> Due or overdue</label>
+<label><input type="checkbox" name="sent" {% if filters.sent %}checked{% endif %}> Previously sent</label>
+<button>Filter</button> <a href="/{{page}}">Reset</a></form>
+<p>{{deals|length}} deals · {{urgent|length}} due or overdue · Kyiv time · Balances use recorded receipts minus expenses per currency for filtered deals.</p>
+{% for d in urgent %}<p><strong>{{d.alert}} · {{d.due}}</strong> <a href="/job/{{d.pk}}">{{d.client}} · {{d.title}}</a> {{d.next_step}}</p>{% endfor %}
+</section>
+{% if page == "crm" %}
+{% include "board.html" %}<div class="pipeline">{% for stage,rows in pipeline %}<a {% if rows %}href="#bucket{{forloop.counter}}"{% endif %}>{{stage}}<strong>{{rows|length}}</strong></a>{% endfor %}</div>
+{% for stage,rows in pipeline %}{% if rows %}<section id="bucket{{forloop.counter}}"><h3>{{stage}} · {{rows|length}}</h3>
+{% for d in rows %}<hr><p><a class="title" href="/job/{{d.pk}}">{{d.title}}</a> · {{d.client|default:"Unassigned"}} {% if d.sent %} · Sent manually{% endif %}</p>
+<p>{{d.next_step}} {% if d.follow %} · Follow-up {{d.follow}}{% endif %}{% if d.deadline %} · Deadline {{d.deadline}}{% endif %} <strong>{{d.alert}}</strong>
+{% for unit,value in d.net.items %} · {{value}} {{unit}}{% endfor %}</p>
+{% endfor %}</section>{% endif %}{% endfor %}
+{% else %}
+{% for person in people %}<section><h3>{{person.name}} · {{person.rows|length}} deals</h3>
+{% for unit,value in person.balance.items %} {{value}} {{unit}} {% endfor %}
+{% for d in person.rows %}<p><a href="/job/{{d.pk}}">{{d.title}}</a> · {{d.stage|default:"Сохранено"}} · {{d.next_step}} {{d.due}} {{d.alert}}</p>{% endfor %}
+<details><summary>Rename client</summary><form method="post">{% csrf_token %}<input type="hidden" name="original" value="{{person.name}}"><input required name="client" maxlength="140" value="{{person.name}}"><button name="action" value="rename_client">Rename across all deals</button><p>Includes hidden deals. Matching names are grouped together.</p></form></details></section>{% endfor %}
+{% endif %}
+{% if not deals %}<section>No matching deals. Add a lead above or assign a client from a listing.</section>{% endif %}

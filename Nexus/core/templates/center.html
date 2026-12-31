@@ -1,0 +1,45 @@
+<style>
+.hub{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.hub>*{min-width:0;overflow-wrap:anywhere}
+.hub h2{font-size:18px}
+.hub .task{border-top:1px solid var(--edge);padding:15px 0}
+.hub .task:last-child{padding-bottom:0}
+.hub .task a{font-size:16px;font-weight:650;display:block;margin:5px 0}
+.hub .task p{margin:4px 0}
+.hub .due{border-top:3px solid var(--accent)}
+.hub .match{color:var(--green);font-weight:600}
+.hub section,.hub details{scroll-margin-top:80px}
+@media(max-width:960px){.hub{grid-template-columns:1fr}}
+</style>
+<p class="actions"><b>{{today|date:"Y-m-d"}} · Kyiv</b>
+<a class="button" href="/sources#smart">Find work</a>
+<a href="/crm">Add lead</a><a href="/strategy">Income strategy</a><a href="/finance">Time &amp; earnings</a>
+{% if clock %}<a href="/job/{{clock.deal_id}}#time"><b>Timer running</b> № {{clock.deal_id}}</a>{% endif %}</p>
+<div class="tiles">
+<div><a href="#due"><small>Today’s priorities</small><strong>{{due|length}}</strong></a></div>
+<div><a href="#soon"><small>Next 7 days</small><strong>{{soon|length}}</strong></a></div>
+<div><a href="#work"><small>Other open deals</small><strong>{{work|length}}</strong></a></div>
+<div><a href="#picks"><small>Profile picks</small><strong>{{picks|length}}</strong></a></div>
+</div>
+<div class="hub"><div>
+{% for name,heading,rows in agenda %}
+<section id="{{name}}" class="{{name}}"><h2>{{heading}}</h2>
+{% for d in rows %}<div class="task">
+{% if d.due %}<b>{{d.due}}</b> · <span>{{d.action}}</span> <span class="tag">{{d.alert}}</span>{% endif %}
+<a data-raw href="/job/{{d.pk}}">{{d.title}}</a>
+<span data-raw>{{d.client}}</span> <small>{{d.stage}}</small>
+{% if d.next_step %}<p data-raw>{{d.next_step}}</p>{% else %}<p class="muted">{{d.suggestion}}</p>{% endif %}
+</div>{% empty %}<small>{% if name == 'work' %}No open deals{% else %}Nothing due{% endif %}</small>{% endfor %}
+</section>{% endfor %}
+</div><section id="picks"><h2>Profile picks</h2>
+<p class="muted">Up to five active listings from your local feed. Ranking uses skills, format and recency.</p>
+{% for j in picks %}<div class="task"><small>{{j.src}} · {{j.pub|date:"Y-m-d"}}</small>
+<a data-raw href="/job/{{j.deal_id}}">{{j.data.title}}</a>
+<p class="match" data-raw>{{j.skill_hits|join:", "}}</p>
+{% if j.direct %}<span class="tag">Title match</span>{% endif %}
+{% if j.fresh %}<span class="tag">Last 24 hours</span>{% endif %}
+<p><b>{{j.label}}</b> <span class="muted">{{j.reason}}</span></p></div>
+{% empty %}<p>No suitable listings. Check your skills and sources.</p>
+<a href="/profile">Profile</a> · <a href="/sources#live">Freelancer.com</a>{% endfor %}
+<hr><a href="/feed?eligible=on&amp;matched=on">Matched skills only</a>
+</section></div>

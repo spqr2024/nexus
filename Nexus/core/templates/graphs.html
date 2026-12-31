@@ -1,0 +1,114 @@
+<script>
+(()=>{
+const paths=[
+'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+'M3 7h18v14H3z M8 7V4h8v3 M3 12q9 4 18 0 M12 12v4',
+'M5 3h14v18l-7-5-7 5z',
+'M14 3H4v18h16v-9 M10 14l1-4 8-8 3 3-8 8z',
+'M3 4h18v16H3z M9 4v16 M15 4v16 M5 8h2 M11 8h2 M17 8h2',
+'M3 6h7l2 3h9v12H3z',
+'M4 20V11 M10 20V4 M16 20V8 M22 20V2',
+'M20 8V5H4v15h17V9H4 M21 12h-6v5h6 M18 14.5h.1',
+'M8 4v5 M16 4v5 M5 9h14v3a7 7 0 0 1-14 0z M12 19v3',
+'M5 5h14v14H5z M9 9h6v6H9z M9 2v3 M15 2v3 M9 19v3 M15 19v3 M2 9h3 M2 15h3 M19 9h3 M19 15h3',
+'M4 6h6m4 0h6 M4 12h2m4 0h10 M4 18h10m4 0h2 M10 4h4v4h-4z M6 10h4v4H6z M14 16h4v4h-4z',
+'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0L22 22','M3 6h18M3 12h18M3 18h18','M18 9a6 6 0 0 0-12 0q0 5-3 8h18q-3-3-3-8 M10 21h4','M3 5h18v16H3z M7 3v5 M17 3v5 M3 10h18','M3 11L21 3l-6 18-4-7z M11 14L21 3','M6 18L18 6 M7 5a2 2 0 1 0 .1 0 M17 15a2 2 0 1 0 .1 0','M5 5l14 14M19 5L5 19','M3 5h18v14H3z M3 9h18 M6 7h.1 M9 7h.1','M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16','M12 4v16 M4 12h16']
+const icon=(i,w=19)=>'<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>'
+function path(a,w,h,max){let x=w/(a.length-1),y=i=>h-h*a[i]/max;return 'M0 '+y(0)+a.slice(1).map((v,i)=>' C'+[(i+.38)*x,y(i),(i+.62)*x,y(i+1),(i+1)*x,y(i+1)].join(' ')).join('')}
+function line(a,c,id,w,h,max){let d=path(a,w,h,max);return '<defs><linearGradient id="g'+id+'" x2="0" y2="1"><stop stop-color="'+c+'" stop-opacity=".35"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></linearGradient></defs><path d="'+d+' L'+w+' '+h+' H0Z" fill="url(#g'+id+')"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="2.5" vector-effect="non-scaling-stroke"/>'}
+const root=document.querySelector('#nx'), D=JSON.parse(document.getElementById('nx-data').textContent);
+const colors=['#488cff','#25d4ed','#9a74ff','#29deb1','#ffb547','#f67fae'];
+root.querySelectorAll('.ico').forEach((el,i)=>{
+ el.style.setProperty('--c',colors[i]);el.innerHTML=icon([1,15,16,7][i]);
+ const a=D.cards[i].trend;
+ if(!a.includes(null) && Math.max(...a)>0 && Math.min(...a)>=0)el.closest('.panel').querySelector('svg.spark').innerHTML=line(a,colors[i],i,110,54,Math.max(...a)*1.1)
+});
+const plot=root.querySelector('.plot'),read=root.querySelector('.nxread'),legend=root.querySelector('.legend');
+const modes=[...root.querySelectorAll('.nxmodes button')], bars=modes.pop();
+let pos=D.days-1, money=false, columns=false;
+const english=()=>document.documentElement.lang==='en';const fmt=x=>x.toLocaleString(english()?'en-US':'ru-RU',money?{minimumFractionDigits:2,maximumFractionDigits:2}:{});
+function draw(){
+ const a=D.cards[money?3:0].trend,b=money?D.expenses:D.cards[1].trend;
+ const names=english()?(money?['Receipts','Expenses']:['New listings','Proposals']):(money?['Поступления','Расходы']:['Новые заказы','Отклики']);
+ const slider=root.querySelector('.range21')
+ function compare(){
+   const n=Number(slider.value)
+   slider.setAttribute('aria-valuetext',D.dates[a.length-n]+' – '+D.dates[a.length-1])
+   root.querySelectorAll('.compare21 div').forEach((box,i)=>{
+     const series=i?b:a
+     const sum=series.slice(-n).reduce((x,y)=>x+Number(y),0)
+     const value=document.createElement('b'),period=document.createElement('small')
+     value.textContent=fmt(sum)+(money?' '+D.currency:'')
+     period.textContent=slider.getAttribute('aria-valuetext')
+     box.replaceChildren(names[i],value,period)
+   })
+ }
+ slider.oninput=compare;compare()
+ const tones=money?['#2ddcb0','#ff708c']:['#488cff','#25d4ed'];
+ const high=Math.max(...a,...b);
+ const scale=Math.pow(10,Math.floor(Math.log10(high||1))-1);const max=money?Math.max(.04,4*scale*Math.ceil(high/(4*scale))):4*Math.max(1,Math.ceil(high/4));
+ const step=600/a.length,percent=i=>100*(columns?(i+.5)/a.length:i/(a.length-1));
+ legend.innerHTML=names.map((s,i)=>'<span><i class="dot" style="--c:'+tones[i]+'"></i>'+s+'</span>').join('');
+ const series=[a,b].map((v,i)=>columns?v.map((n,j)=>{
+  let h=175*n/max;
+  return '<rect fill="'+tones[i]+'" x="'+(j*step+step*(.08+.44*i))+'" width="'+step*.4+'" y="'+(175-h)+'" height="'+h+'" rx="'+Math.min(3,step*.1)+'"/>'
+ }).join(''):line(v,tones[i],i+5,600,175,max)).join('');
+ plot.innerHTML=[0,1,2,3,4].map(i=>'<div class="axis" style="bottom:calc('+i*25+'% + '+(30-i*7.5)+'px)"><span>'+Intl.NumberFormat('ru',{notation:'compact',maximumFractionDigits:2}).format(i*max/4)+'</span></div>').join('')+
+ '<svg viewBox="0 0 600 175" preserveAspectRatio="none" aria-hidden="true">'+series+'</svg>'+
+ [0,1,2,3,4,5,6].map(i=>{const j=Math.round(i*(a.length-1)/6);return '<span class="x" style="left:'+percent(j)+'%">'+D.dates[j]+'</span>'}).join('')+'<div class="nxguide" hidden><i></i><i></i></div>';
+ const guide=plot.lastElementChild;
+ function show(idx,visible=true){
+  pos=Math.max(0,Math.min(a.length-1,idx));
+  guide.hidden=!visible;guide.style.left=percent(pos)+'%';
+  read.textContent=D.dates[pos]+'   ·   '+names[0]+' '+fmt(a[pos])+'   ·   '+names[1]+' '+fmt(b[pos])+(money?' '+D.currency:'');
+  [a,b].forEach((v,i)=>{
+   let point=guide.children[i];point.style.top=(100-100*v[pos]/max)+'%';point.style.background=tones[i];
+   point.style.left=(columns?(i-.5)*.44*plot.clientWidth/a.length:0)+'px'
+  })
+ }
+ plot.onpointermove=plot.onpointerdown=e=>{
+  let r=plot.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;
+  show(columns?Math.floor(x*a.length):Math.round(x*(a.length-1)))
+ };
+ plot.onpointerleave=()=>guide.hidden=true;
+ plot.onfocus=()=>show(pos);
+ plot.onblur=()=>guide.hidden=true;
+ plot.onkeydown=e=>{
+  if(['ArrowRight','ArrowLeft','Home','End'].includes(e.key)){
+   e.preventDefault();show(({Home:0,End:a.length-1,ArrowRight:pos+1,ArrowLeft:pos-1})[e.key])
+  }
+ };
+ show(pos,false)
+}
+modes.forEach((el,i)=>el.onclick=()=>{
+ money=i===1;
+ modes.forEach(btn=>btn.setAttribute('aria-pressed',btn===el));draw()
+});
+bars.onclick=()=>{columns=!columns;bars.setAttribute('aria-pressed',columns);draw()};
+draw();
+let offset=0;
+const ring=root.querySelector('.ring'), rows=[...root.querySelectorAll('.source')];
+ring.querySelector('svg').innerHTML=D.total?D.sources.map(([,v],i)=>{
+ const p=v*100/D.total,c=colors[i%colors.length];
+ rows[i].querySelector('i').style.setProperty('--c',c);
+ const part='<circle cx="60" cy="60" r="51" fill="none" stroke="'+c+'" stroke-width="12" pathLength="100" stroke-dasharray="'+(p-(p===100?0:Math.min(p*.05,.8)))+' 100" stroke-dashoffset="'+(-offset)+'" transform="rotate(-90 60 60)"/>';
+ offset+=p;return part
+}).join(''):'<circle cx="60" cy="60" r="51" fill="none" stroke="var(--edge)" stroke-width="12"/>';
+const arcs=[...ring.querySelectorAll('circle')];
+function highlight(i){
+ arcs.forEach((el,j)=>el.style.opacity=i<0||i===j?1:.22);
+ ring.querySelector('b').textContent=i<0?D.total:D.sources[i][1];
+ ring.querySelector('small').textContent=i<0?(english()?'listings':'заказов'):D.sources[i][0];
+ rows.forEach((el,j)=>el.classList.toggle('nxhot',i===j))
+}
+let pin=-1
+document.addEventListener('nx-language',()=>{draw();highlight(pin)})
+rows.forEach((row,i)=>{
+ row.setAttribute('role','button');row.setAttribute('aria-pressed','false')
+ row.onclick=arcs[i].onclick=()=>{pin=pin===i?-1:i;rows.forEach((x,k)=>x.setAttribute('aria-pressed',String(k===pin)));highlight(pin)}
+ row.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();row.click()}}
+ row.tabIndex=0;row.onfocus=arcs[i].onpointerenter=row.onpointerenter=()=>highlight(i);
+ row.onblur=arcs[i].onpointerleave=row.onpointerleave=()=>highlight(pin)
+});
+})();
+</script>

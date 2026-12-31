@@ -1,0 +1,47 @@
+{% if page == "finance" %}{% for unit,months in monthly61 %}<section><h2>Денежный поток · {{unit}}</h2><p>Поступления и расходы за выбранные даты. Остаток до налогов и доля от поступлений.</p>
+{% for month,a,b,net,w,h,pct in months %}<div style="margin:15px 0"><b>{{month}} · {{net}} {{unit}} · {{pct}}{% if a %}%{% endif %}</b><small>　+{{a}} / −{{b}}</small>
+<div style="height:8px;border-radius:6px;background:#27b697;width:{{w}}%"></div><div style="height:8px;border-radius:6px;background:#ea8864;width:{{h}}%"></div></div>{% endfor %}</section>{% endfor %}{% endif %}
+{% if overview71 %}<section><h2>Загрузка и прогноз · {{overview71.date}}</h2>
+<p>Активных проектов · {{overview71.active}}　Работа с понедельника · {{overview71.minutes}} мин　Осталось по верхней оценке · {{overview71.remaining}} ч　Без оценки · {{overview71.unknown}}</p>
+{% for r in overview71.forecast %}<p><b>{{r.unit}}</b> · с начала месяца {{r.net}} · прогноз к концу месяца {{r.projection|default:'—'}}</p>{% empty %}<p>Нет операций за текущий месяц.</p>{% endfor %}
+<small>Без фильтра периода. С 8-го числа к факту прибавляется средний остаток за завершённый день × число оставшихся дней. До налогов.</small></section>{% endif %}
+<section lang="en">
+{% if page == "job" %}
+<h2>Time &amp; earnings</h2>
+<form method="post" class="row">{% include 'id.html' %}
+{% if ledger.clock %}<span>Timer started {{ledger.clock.at}} · <a href="/job/{{ledger.clock.deal_id}}">Deal #{{ledger.clock.deal_id}}</a></span>
+{% if ledger.clock.deal_id == d.pk %}<input type="hidden" name="clock" value="{{ledger.clock.pk}}"><button name="action" value="stop_timer">Stop and log</button><button name="action" value="cancel_timer">Discard timer</button>{% endif %}
+{% else %}<button name="action" value="start_timer">Start timer</button>{% endif %}</form>
+<p>The timer includes breaks and time while Nexus is closed. Stop to log on the stop date, rounded to the nearest minute, minimum one.</p>
+<form method="post" class="row">{% include 'id.html' %}
+<label>Work date<input type="date" required name="work_day" max="{{ledger.today}}" value="{{ledger.today}}"></label>
+<label>Minutes<input name="minutes" type="number" min="1" max="1440" required></label>
+<button name="action" value="log_time">Log time</button></form>
+<details><summary>Time entries · {{ledger.minutes}} min</summary>
+{% for e in ledger.entries reversed %}<form method="post">{% include 'id.html' %}{{e.at|date:"Y-m-d"}} · {{e.text}} min <input type="hidden" name="entry" value="{{e.pk}}"><button name="action" value="void_time" onclick="return confirm(document.documentElement.lang==='en'?'Void this entry?':'Отменить эту запись?')">Void</button></form>{% endfor %}</details>
+{% if ledger.ai %}<p>Current AI estimate {{ledger.ai.low}}–{{ledger.ai.high}} h · Above upper estimate {{ledger.ai.extra|floatformat:2}} h</p>{% endif %}
+{% if ledger.quote %}<p>Quoted hours {{ledger.quote.low}}–{{ledger.quote.high}} · Overrun {{ledger.quote.extra|floatformat:2}} h</p>{% endif %}
+{% else %}
+{% load l10n %}<h2>Financial performance</h2>
+{% if ledger.totals %}<label>Currency <select id="currencyView">{% for u,b in ledger.totals.items %}<option value="{{u}}" data-income="{{b.income|unlocalize}}" data-cost="{{b.cost|unlocalize}}" data-net="{{b.net|unlocalize}}">{{u}}</option>{% endfor %}</select></label>
+<div class="chart"><b>Receipts</b><div><i></i><span></span></div><b>Costs</b><div><i></i><span></span></div><b>Net</b><div><i></i><span></span></div></div>
+{% else %}<p class="muted">Нет финансовых операций за период.</p>{% endif %}
+{% if ledger.clock %}<p><a href="/job/{{ledger.clock.deal_id}}">Running timer · deal #{{ledger.clock.deal_id}}</a> · Excluded until stopped</p>{% endif %}
+<p>Selected period · {{ledger.minutes}} min logged · Kyiv dates · All dates when filters are blank</p>
+{% for unit,b in ledger.totals.items %}<div class="tiles6">
+<div><small>Валюта</small><b>{{unit}}</b></div>
+<div><small>Поступления</small><b>{{b.income|floatformat:2}}</b></div>
+<div><small>Расходы</small><b>{{b.cost|floatformat:2}}</b></div>
+<div class="{% if b.net < 0 %}late6{% else %}good6{% endif %}"><small>Итого до налогов</small><b>{{b.net|floatformat:2}}</b></div></div>{% endfor %}
+<div class="goal6"><div class="row space"><strong>Цель за период · USD</strong><b>{{ledger.progress|floatformat:2}} / {{ledger.goal}}</b></div>
+<label>USD net target for selected period <progress max="{{ledger.goal}}" value="{{ledger.progress|stringformat:'s'}}"></progress> {{ledger.goal}} USD · Remaining {{ledger.remaining|floatformat:2}} USD</label>
+<div class="period6"><a href="?start={{request.GET.start}}&amp;end={{request.GET.end}}&amp;goal=1000">$1,000</a><a href="?start={{request.GET.start}}&amp;end={{request.GET.end}}&amp;goal=1500">$1,500</a><a href="?start={{request.GET.start}}&amp;end={{request.GET.end}}&amp;goal=2000">$2,000</a></div><small>Прогресс учитывает только USD. Убыток увеличивает остаток до цели.</small></div>
+<h3>By source</h3><p>Первая отправка группы определяет период и источник. Учитываются поступления после отправки по текущий момент.</p>
+{% for s in ledger.channels %}<p>{{s.name}} · {{s.converted}} of {{s.count}} · {{s.ratio}} · {{s.minutes}} min {% for u,v in s.net.items %} · Net {{v|floatformat:2}} {{u}}{% endfor %}</p>{% endfor %}
+<h3>By deal</h3>
+{% endif %}
+<p>Net = recorded receipts minus recorded costs, before tax. Hourly rate requires logged time and one currency. Partial payments can distort rates.</p>
+{% for row in ledger.rows %}<hr><a href="/job/{{row.pk}}">#{{row.pk}} {{row.title}} {{row.client}}</a> · {{row.minutes}} min
+{% for u,b in row.balances.items %}<p>{{u}} · Received {{b.income|floatformat:2}} · Costs {{b.cost|floatformat:2}} · Net {{b.net|floatformat:2}} · Effective rate {{b.rate|floatformat:2|default:"—"}} {{u}}/h</p>{% endfor %}
+{% empty %}No posted time or payments.{% endfor %}
+</section>

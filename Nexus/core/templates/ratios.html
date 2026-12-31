@@ -1,0 +1,14 @@
+<section class="nxratio">
+<div class="row space"><h2>Результаты откликов</h2><b>{{c.sent}} отправлено</b></div>
+{% if c.sent %}
+<div class="nxrates">
+{% for name in 'rwp' %}
+<div style="--tone:{% cycle '#32c9ff' '#ac8aff' '#2cdbaf' %}">
+<div class="row space"><span>{% cycle 'Ответы' 'Победы' 'С оплатой' %}</span>
+<b>{% cycle c.replied c.won c.paid %} · {% cycle c.replied_pct c.won_pct c.paid_pct %}</b></div>
+<div class="nxtrack"><i style="width:{% if name == 'r' %}{{c.replied_pct}}{% elif name == 'w' %}{{c.won_pct}}{% else %}{{c.paid_pct}}{% endif %}"></i></div></div>
+{% endfor %}
+</div>
+<small>Доля от всех первых отправок за период. Платёж учитывается независимо от статуса сделки.</small>
+{% else %}<p class="muted">За выбранный период отправок нет.</p>{% endif %}
+</section>

@@ -1,0 +1,37 @@
+<section id="board"><div class="row space"><h2>Канбан</h2><a href="#stages31">Список сделок</a></div>
+{% if request.GET.changed %}<p role="alert">Этап уже изменён. Проверьте карточку перед перемещением.</p>{% endif %}
+{% if request.GET.moved %}<p role="status">Этап обновлён. Фильтр может скрыть перемещённую сделку.</p>{% endif %}
+<p class="muted">Перетащите карточку в колонку или выберите этап в списке. Отметки остаются в Nexus.</p>
+<div class="board31">{% for stage,rows in pipeline %}<div class="lane31" data-stage="{{stage}}"><h3>{{stage}} · {{rows|length}}</h3>
+{% for d in rows %}<div draggable="true" class="deal31"><a class="title" draggable="false" href="/job/{{d.pk}}">{{d.title}}</a>
+{% if d.steps %}<p><progress max="100" value="{{d.percent61}}"></progress> {{d.done61}}/{{d.steps|length}} · {{d.percent61}}%</p>{% endif %}<div data-raw>{{d.client}}</div><small>{{d.next_step}} {{d.due}} {{d.alert}}</small>
+<form method="post">{% include 'id.html' %}<input type="hidden" name="when" value="{{filters.when}}"><input type="hidden" name="kanban" value="1"><input type="hidden" name="action" value="stage"><input type="hidden" name="before" value="{{d.stage}}">
+<input type="hidden" name="find" value="{{request.GET.find}}"><input type="hidden" name="stage_filter" value="{{request.GET.stage}}"><input type="hidden" name="sent" value="{{request.GET.sent}}"><input type="hidden" name="due" value="{{request.GET.due}}">
+<select name="stage" aria-label="Этап сделки {{d.pk}}">{% for name in stages %}<option value="{{name}}" {% if name == stage %}selected{% endif %}>{{name}}</option>{% endfor %}</select><button>Переместить</button></form></div>{% endfor %}</div>{% endfor %}</div></section>
+<div id="stages31"></div>
+<script>
+(()=>{
+ let active;
+ const board=document.querySelector('.board31');
+ board.querySelectorAll('.deal31').forEach(card=>{
+  const form=card.querySelector('form');
+  form.addEventListener('submit',e=>{
+   if(form.elements.stage.value==='Отправлено вручную'&&!confirm(document.documentElement.lang==='en'?'Have you already submitted this proposal on the platform? Nexus will save the latest version in your history.':'Вы уже отправили отклик на площадке? В истории сохранится последняя версия.')){e.preventDefault();form.reset()}
+  });
+  card.ondragstart=e=>{active=card; e.dataTransfer.setData('text/plain',form.elements.deal.value);card.classList.add('lifting')};
+  card.ondragend=()=>{active=null;card.classList.remove('lifting');board.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))}
+ });
+ board.querySelectorAll('.lane31').forEach(lane=>{
+  lane.ondragover=e=>{
+   if(!active)return;e.preventDefault();lane.classList.add('over');
+   let r=board.getBoundingClientRect();if(e.clientX>r.right-50)board.scrollLeft+=24;if(e.clientX<r.left+50)board.scrollLeft-=24
+  };
+  lane.ondragleave=()=>lane.classList.remove('over');
+  lane.ondrop=e=>{
+   e.preventDefault();if(!active||active.parentElement===lane)return;
+   let f=active.querySelector('form');f.elements.stage.value=lane.dataset.stage;
+   if(f.elements.stage.value)f.requestSubmit()
+  }
+ });
+})();
+</script>

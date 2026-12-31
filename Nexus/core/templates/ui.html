@@ -1,0 +1,948 @@
+<script>
+(()=>{
+const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
+const get=k=>{try{return localStorage.getItem(k)}catch{}};
+const set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+let en=get('nx-lang')==='en';
+document.documentElement.lang=en?'en':'ru';
+const labels=`Ошибка обмена. Проверьте соединение.|Sync failed. Check your connection.
+Общий каталог с Telegram. Разрешайте только свои работы. Для обновления отправьте /github боту.|Shared with Telegram. Only approve your own work. Send /github to refresh.
+Отключить в откликах|Disable in proposals
+Разрешить в откликах|Approve for proposals
+Подключите облако для синхронизации с Telegram.|Connect the cloud to sync with Telegram.
+Неясно|Unspecified
+Без пропущенных|Hide skipped listings
+Готово|Done
+Ошибка|Error
+Повторить попытку|Retry request
+Проверить|Check
+Нет данных|No data
+Сохранить план|Save schedule
+Проверить расчёт|Check a fixed-price quote
+Расчёт|Calculate
+Копия создана.|Manual backup created.
+Копирование|Copying
+Проверить ещё раз|Run checks again
+Диагностика запуска|Startup diagnostics
+Тематика|Topic
+Выбрать|Select
+Проверка рисков|Deep review
+Затраты|Costs
+Бюджет|Budget
+Задача|Goal
+Требования|Requirements
+Соответствие профилю|Profile match
+Риски|Risks
+Допущения|Assumptions
+Рекомендуемые инструменты|Suggested tools
+План реализации|Delivery plan
+Критерии приёмки|Acceptance checks
+Уточнить сначала|Clarify first
+Восстановление запланировано|Restore scheduled
+Уточнить у клиента|Ask the client
+Анализировать|Analyze
+Остальные расходы|Other costs
+Предложенная цена|Proposed price
+Минимум часов|Minimum hours
+Максимум часов|Maximum hours
+Комиссия площадки (%)|Platform fee (%)
+Резерв времени (%)|Extra time buffer (%)
+Целевая ставка в час|Target rate per hour
+Анализ проекта|Project brief
+Личный проект|Personal project
+Портфолио обновлено.|Portfolio updated.
+Сохранить пример работы|Save example
+Добавить или проверить работу|Add or review an example
+Название работы|Project name
+Предпросмотр для эксперта|Expert preview
+Показать все|Show all
+Поиск по тексту|Search listings
+Токен Freelancehunt на один запрос|Freelancehunt token for one request
+Подробности и отзывы|Details and reviews
+Шаги выполнения|Solo delivery plan
+Прототип|Prototype
+Разработка|Build
+Проверка результата|Acceptance test
+Сценарий сбоя|Failure scenario
+Специалист|Specialist
+География неизвестна|Location unknown
+Оригинал ↗|Original ↗
+← Лента|← Opportunities
+Отклик|Proposal
+Старт|Start
+Расчёт фиксированной цены|Fixed price estimate
+Импорт выполняет worker. Интервал от часа, до трёх страниц за проход. Обновите экран для проверки.|Background imports run at least an hour apart, up to three pages per run. Refresh to check progress.
+Анализ до трёх новых Jobicy за проход|Analyze up to three new Jobicy listings per run
+Индексировать ещё до 10 записей при общем расчёте|Index up to ten more records during search
+Пусто для профиля|Leave blank to use profile
+Ollama · только локально|Ollama · local only
+Запустите диагностику для проверки службы и обеих моделей|Run diagnostics to check the service and both models
+Доступ исправлен|Access restored
+Нет загрузок|No imports
+Доходы|Receipts
+Расходы|Costs
+Баланс|Net
+Срок сдачи|Deadline
+Следующий шаг|Next action
+Повторный контакт|Follow-up
+Сохранить план|Save schedule
+Время и заработок|Time and earnings
+Настройки|Settings
+Тема|Topic
+Только фиксированный бюджет|Fixed price only
+Последние проекты|Latest projects
+Скопировать отклик|Copy proposal
+Английский отклик|English proposal
+Добавить в черновик|Add to draft
+Проекты|Projects
+Поиск|Search
+Копировать|Copy
+Только подходящие|Shortlist only
+Сбросить|Reset filters
+Срок наступил|Due or overdue
+Отправленные|Previously sent
+Переименовать клиента|Rename client
+Переименовать во всех сделках|Rename across all deals
+Создать|Create
+Отменить запись|Void
+Лента|Opportunities
+Обзор|Overview
+Центр заказов|Order center
+Быстрый переход|Quick switch
+Найти раздел|Find a page
+Нет разделов|No matching pages
+Закрыть окно|Close dialog
+Плотный вид|Compact view
+Обычный вид|Roomy view
+Стратегия|Income strategy
+Доля ответов|Response rate
+Источник|Source
+Больше всего оплаченных сделок среди источников с пятью и более откликами|Most paid deals among sources with at least five submissions
+Проверьте доход за час на этом источнике, прежде чем увеличивать число откликов.|Check your hourly return on this source before increasing submissions.
+Указана неверная цель. Используется 2000 USD.|Invalid goal. Showing the default of USD 2,000.
+Цель на 30 дней после расходов в USD|30-day net goal in USD
+Обновить план|Update plan
+Последние 90 полных дней|Last 90 complete days
+Цель на 30 дней|30-day goal
+Прогноз после расходов|Net forecast
+До цели по прогнозу|Projected gap
+Дополнительно за неделю|Extra net per week
+Прогноз дохода|Cash outlook
+Для прогноза нужны операции в USD хотя бы в двух периодах.|Log USD transactions in at least two periods to see a forecast.
+Следующие 30 дней по|Next 30 days through
+Диапазон за прошлые периоды|Historical range
+Нет операций|No entries
+Среднее за три периода по 30 дней. Пустые периоды учитываются как нулевые. Поступления в USD за вычетом расходов до налогов. Доход не гарантирован.|Mean of three 30-day periods. Empty periods count as zero. USD receipts minus expenses before tax. This is a scenario, not guaranteed income.
+Исключённые валюты|Excluded currencies
+Время и доход →|Time & earnings →
+Рекомендуемый шаг|Recommended next step
+Текущий темп позволяет достичь цели.|The current pace covers your goal.
+Доход за дополнительный заказ после расходов в USD|Expected net per additional project in USD
+Дополнительных заказов до цели|Additional projects needed
+Эффективность откликов|Proposal performance
+Отправлено|Submitted
+Доля побед|Win rate
+Доля оплат|Payment rate
+Ответы|Replies
+С поступлениями|With receipts
+Нет откликов за период.|No recorded submissions in this period.
+Связанные сделки учитываются один раз по источнику первого отклика. Переговоры и победы предполагают ответ. Оплата определяется по фактическим поступлениям в любой валюте. Недавние отклики ещё могут получить ответ.|Linked deals count once under the first submission source. Negotiations and wins imply a reply. Only actual receipts in any currency count as payments. Recent submissions may still be pending.
+Добавьте больше откликов для сравнения результатов.|Record more submissions before comparing results.
+Попробуйте конкретнее описать решение в начале следующих пяти откликов.|Test a more specific opening on your next five proposals.
+Уточните бюджет и критерии приёмки перед оценкой.|Confirm budget and acceptance criteria before quoting.
+Проверьте выигранные сделки без зарегистрированной оплаты.|Review won deals without recorded receipts.
+Сравните доход за час после расходов перед новым заказом.|Compare net hourly rates before taking on more work.
+Источник не указан|Unattributed
+Проверьте объём и оцените расходы|Check scope and estimate costs
+Проверьте отклик перед отправкой|Review the draft before sending
+Проверьте ответ перед повторным обращением|Check for a reply before following up
+Изучите вопросы клиента|Review the client’s questions
+Согласуйте цену и объём|Confirm price and scope
+Согласуйте первый этап|Agree on the first milestone
+Проверьте ход выполнения|Check delivery progress
+Проверьте приёмку и оплату|Check acceptance and payment
+Назначьте следующий шаг|Set the next action
+Дела на сегодня|Today’s priorities
+Ближайшие 7 дней|Next 7 days
+Другие открытые сделки|Other open deals
+Отбор по профилю|Profile picks
+Нет срочных задач|Nothing due
+Нет открытых сделок|No open deals
+Срок и контакт|Deadline and follow-up
+Совпадение в заголовке|Title match
+Требуется уточнение|Needs verification
+Открыть сделку|Open deal
+Нет подходящих записей. Проверьте навыки и источники.|No suitable listings. Check your skills and sources.
+До пяти активных записей из локальной ленты. Приоритет учитывает навыки, формат и свежесть.|Up to five active listings from your local feed. Ranking uses skills, format and recency.
+Таймер работает|Timer running
+Срок сдачи|Deadline
+Следующий контакт|Follow-up
+Новая заявка|Add lead
+Открыть поиск|Find work
+Профиль|Profile
+Клиенты|Clients
+Сделки|Pipeline
+Аналитика|Analytics
+Источники|Sources
+Локальный AI|Local AI
+Финансы|Finance
+Восстановление|Recovery
+Рабочее пространство|Workspace
+Локальный режим|Local workspace
+Все записи|Listings
+За 24 часа|Last 24 hours
+Совпадения навыков|Skill matches
+Рассмотреть|Ready to review
+Поиск по тексту|Search listings
+Все источники|All sources
+Все форматы|All formats
+Все решения|All decisions
+Приоритет|Priority
+Сначала новые|Newest first
+Уточнить|Clarify
+Пропустить|Skip
+Без «Пропустить»|Hide skipped
+Есть совпадения навыков|Matched skills only
+Найти|Search
+Сброс|Reset
+Проекты и контракты|Projects and contracts
+Новое за сутки|New today
+Умный поиск|Smart search
+＋ Добавить собственное описание|＋ Add your own brief
+Название|Title
+Условия без контактов и личной переписки|Brief without contacts or private messages
+География|Location
+Бюджет и валюта|Budget and currency
+Добавить|Add
+Личное|Personal
+Проект|Project
+Контракт|Contract
+Полная|Full-time
+Частичная|Part-time
+Не указан|Not specified
+Нет данных|No data
+← Назад|← Previous
+Дальше →|Next →
+Общий обзор.|General view.
+Укажите подтверждённые навыки|Add verified skills
+для персональной оценки.|for personalized ranking.
+Нет записей.|No results.
+Проверьте фильтры или|Check filters or
+обновите источники|refresh sources
+Пока нет|Nothing here yet
+Интересы|Interests
+Подтверждённые навыки|Verified skills
+Подтверждённые кейсы|Verified projects
+Ссылки портфолио|Portfolio links
+Исключения|Exclusions
+Рабочие языки|Working languages
+Страна|Country
+Доступность|Availability
+Типы работы|Work types
+Валюта|Currency
+Минимум за час|Minimum hourly rate
+Сохранить профиль|Save profile
+Списки через запятую. Для AI используйте обезличенные факты без контактов, секретов и переписки.|Separate entries with commas. Use anonymized facts without contacts, secrets or correspondence.
+Сохранено|Saved
+Черновик|Draft
+Отправлено вручную|Sent manually
+Ответ|Reply
+Переговоры|Negotiation
+Выиграно|Won
+В работе|In progress
+Сдано|Delivered
+Оплачено|Paid
+Проиграно|Lost
+Пропущено|Skipped
+Сделка|Deal
+История|History
+Отметить|Update stage
+Клиент · своя метка|Client label
+Сохранить клиента|Save client
+Заметка|Note
+Мнение эксперта|Expert advice
+Платёж или расход|Payment or expense
+Сумма|Amount
+Код валюты|Currency code
+Поступление|Receipt
+Расход|Expense
+Одобрить|Approve
+Исходное описание|Original brief
+Проверить актуальность|Check availability
+Подтвердить|Confirm
+В индекс|Index
+Цена|Price
+От часов|Minimum hours
+До часов|Maximum hours
+Комиссии и расходы|Fees and costs
+Пересчитать|Recalculate
+Неизвестно|Unknown
+Да|Yes
+Нет|No
+Генерация|Generation
+Эмбеддинги|Embeddings
+Сохранить|Save
+Диагностика|Diagnostics
+Рассчитать|Calculate
+Очередь|Queue
+Пауза очереди|Pause queue
+Обновить статус|Refresh status
+Отменить|Cancel
+Повторить|Retry
+Все результаты →|All results →
+Проекты и контракты →|Projects and contracts →
+Только проекты и контракты · до 10|Projects and contracts only · up to 10
+Сохранить расписание|Save schedule
+Ежечасно|Hourly
+Обновить|Refresh
+Временный просмотр|Preview
+Применить|Apply
+С|From
+По|To
+Новые за период|New in period
+Движение средств|Cash flow
+События по возможностям|Opportunity events
+Финансовые показатели|Financial performance
+По источникам|By source
+По сделкам|By deal
+Время и доход|Time & earnings
+Запустить таймер|Start timer
+Остановить и записать|Stop and log
+Сбросить таймер|Discard timer
+Дата работы|Work date
+Минуты|Minutes
+Записать время|Log time
+Добавить сделку|Add lead
+Воронка заказов|Order pipeline
+Список клиентов|Client directory
+Название проекта|Project label
+Фильтр|Filter
+Все этапы|All stages
+Проверка базы|Database health
+Создать копию|Create backup
+Локальные копии|Local backups
+Проверить копию|Verify copy
+Восстановить копию|Restore this copy
+Запланировать восстановление|Schedule restore
+Отменить восстановление|Cancel restore
+Последние действия|Recent activity
+Найти проекты|Find projects
+Персональный AI-аналитик|Personal AI analyst
+Анализировать локально|Analyze locally
+Сохранить версию|Save version
+Копировать|Copy
+Портфолио|Portfolio
+Сохранить пример|Save example
+Удалить|Remove
+Редактор отклика|Proposal editor
+Поиск по репозиторию|Look up repository`.split('\n').map(x=>x.split('|'));
+labels.push(...[[". Курсы задаются вручную и действуют 7 дней. 3 часа, запас 20% и комиссия 10% приведены для примера. Уточните комиссии. Расходы и минимальные комиссии укажите в валюте профиля.", ". Rates are manual. Missing or older than 7 days means unknown. The 3 hours, 20% buffer and 10% fee are editable examples. Verify actual fees. Expenses and minimum fees below are in your profile currency."], [". Если совпадений нет, смените тему.", ". Try a different topic if there are no matches."], ["По этой или связанной сделке уже отмечена отправка. Проверьте историю перед повторным обращением.", "A manual submission was already recorded for this deal or a linked deal. Check before contacting the client again."], ["Разработка с ИИ ·", "AI-assisted delivery ·"], ["Любая дата", "Any date"], ["Любое слово через запятую", "Any keyword, comma separated"], ["Одобрено", "Approved"], ["Оценить проект и подготовить отклики", "Assess project & draft proposals"], ["Перед фиксированной ставкой", "Before a fixed bid"], ["Запас в %", "Buffer %"], ["Баланс до налогов", "Cash balance before taxes"], ["Проверьте результат ИИ вручную", "Check AI-generated work manually"], ["Проверьте правила площадки. Добавляйте только разрешённые публичные ссылки.", "Check the platform’s link rules. Only insert public links you are allowed to share."], ["Контрольная сумма, схема и база проверены", "Checksum, schema and database checks passed ·"], ["Вопросы клиенту", "Client questions"], ["Сравните максимальные бюджеты при одной оценке времени. Введите единицы валюты проекта за 1", "Compare maximum budgets against one workload scenario. Enter project currency units per 1"], ["Сложность ·", "Complexity ·"], ["Конверсия учитывает отправленные сделки с оплатой в выбранном периоде. Связанные сделки считаются один раз на источник.", "Conversion counts deals marked sent and receiving a payment within the selected period. Linked deals count once per source."], ["Текущая оценка ИИ", "Current AI estimate"], ["Сделка №", "Deal #"], ["Углублённый разбор недоступен. Базовая оценка сохранена.", "Deep review unavailable. Basic assessment retained. Check local diagnostics and retry."], ["Подробный анализ ·", "Deep review ·"], ["Повторная локальная проверка рисков и критериев приёмки", "Deep review · second local pass for delivery risks and acceptance tests"], ["Удалить выбранное", "Delete selected"], ["Проверка при запуске и каждый час работы. Сохраняются семь ежедневных, ручные и страховочные копии в %LOCALAPPDATA%\\Nexus\\NexusBackups. Защитите папку и храните отдельную автономную копию.", "Desktop checks on startup and hourly while running. Keeps seven daily snapshots plus manual and safety copies. Stored in %LOCALAPPDATA%\\Nexus\\NexusBackups. Protect this folder and keep a separate offline copy."], ["Черновик скрыт до проверки оплаты.", "Draft withheld pending payment review."], ["Дубликат заблокирован. Проверьте историю сделки.", "Duplicate blocked. Check this deal and its history."], ["Черновик по навыкам. Проверьте текст перед ручной отправкой. Изменения исчезнут при выходе со страницы.", "Editable draft based on matched skills. Check every detail before sending manually. Edits disappear when you leave this page."], ["Английский черновик · проверьте и отправьте вручную", "English draft · review and send manually"], ["Оценка работы ·", "Estimated effort ·"], ["Только страна профиля или весь мир", "Explicit profile country or worldwide only"], ["Финансовый отбор · фиксированная цена", "Financial screening · fixed prices"], ["Только фиксированная цена на Freelancer.com", "Fixed price only on Freelancer.com"], ["Комиссия Freelancer в %", "Freelancer fee %"], ["условия API Freelancer.com", "Freelancer.com API terms"], ["Настройки и условия Freelancer.com", "Freelancer.com options and terms"], ["Freelancer.com · Проекты по навыкам", "Freelancer.com · Projects matching your skills"], ["Пробелы", "Gaps"], ["Пробелы и риски", "Gaps and risks"], ["Часы без запаса", "Hours before buffer"], ["Проверка вручную ·", "Human review ·"], ["Принимаю", "I accept the"], ["Подтверждаю право публиковать свою работу и использовать её в черновиках.", "I confirm this work is mine to share and approve it for draft suggestions."], ["У меня есть разрешение на анализ. В описании нет контактов, секретов и личных данных.", "I have permission to analyze this brief. It contains no contacts, secrets or private records."], ["Для отката при наличии предыдущей версии остановите Nexus и откройте %LOCALAPPDATA%\\Nexus\\Nexus-Rollback.lnk.", "If a rollback version is listed, stop Nexus and open %LOCALAPPDATA%\\Nexus\\Nexus-Rollback.lnk to use it."], ["Включены база, портфолио, платежи и таймеры. Модели, настройки браузера и файлы приложения исключены.", "Includes database records, portfolio, payments and timers. Excludes models, browser settings and application files."], ["Включены скрытые сделки. Совпадающие имена объединяются.", "Includes hidden deals. Matching names are grouped together."], ["Библиотека · до 1000 активных записей Jobicy и Himalayas. Arbeitnow · удалённая работа. Remotive · разработка ПО.", "Library · up to 1,000 active Jobicy and Himalayas records already imported. Arbeitnow · remote only. Remotive · software development."], ["Локальный ИИ · английский", "Local AI · English"], ["Локальная модель ·", "Local model ·"], ["Локальный снимок. История источников не подтверждает текущую доступность. Проверьте генерацию в разделе локального ИИ.", "Local snapshot. Source history does not confirm live access. Run Local AI diagnostics for inference."], ["География", "Location match"], ["Мало места на диске", "Low disk space"], ["Только достигающие цели", "Meets target only"], ["МиБ свободно", "MiB free"], ["Минимальная комиссия", "Minimum fee"], ["Минимальная комиссия в той же валюте", "Minimum platform fee (same currency)"], ["Проверьте предположения модели с клиентом. Часы взяты из первичной оценки.", "Model suggestions only. Confirm assumptions with the client. The estimated hours come from the initial assessment."], ["Итог до налогов равен поступлениям за вычетом расходов. Для ставки нужны часы и одна валюта. Частичная оплата может исказить ставку.", "Net = recorded receipts minus recorded costs, before tax. Hourly rate requires logged time and one currency. Partial payments can distort rates."], ["Новые оценки и отклики · на английском", "New AI assessments and proposals · English"], ["Сделок нет. Добавьте заявку или назначьте клиента.", "No matching deals. Add a lead above or assign a client from a listing."], ["Нет времени или платежей.", "No posted time or payments."], ["Копий нет.", "No snapshots found."], ["Обработаны только начало и конец задания.", "Only the beginning and end of the brief were analyzed."], ["Публичный репозиторий GitHub · владелец и название отправляются только при поиске", "Optional public GitHub repository · sends owner/repo to GitHub only on lookup"], ["Исходные данные", "Original evidence"], ["Пройдено", "Passed"], ["Персональный ИИ-аналитик · отдельное задание", "Personal AI analyst · open a separate brief"], ["Портфолио ·", "Portfolio ·"], ["Предыдущая оценка. Повторите для английского текста.", "Previous assessment. Run again for English proposals and delivery checks."], ["Личное", "Private"], ["Описание проекта · 40–18000 символов", "Project brief · 40–18000 characters"], ["Отклик с планом", "Proposal with plan"], ["Публичная HTTPS-ссылка по желанию", "Public HTTPS link · optional"], ["Период публикации", "Published within"], ["Заявленные часы", "Quoted hours"], ["Оценки по профилю и краткому описанию. Проверьте полное задание, расходы и условия участия.", "Ranked by profile fit and scope signals. Scores are estimates based on the preview. Check the full brief, costs and eligibility."], ["Дата курса", "Rate date"], ["Выберите пример работы", "Relevant work · choose one example"], ["При следующем запуске вся база будет заменена. Новые изменения останутся только в страховочной копии.", "Replace the entire database at next launch. Newer changes will remain only in a safety backup."], ["Восстановление отменено.", "Restore cancelled."], ["Получено", "Retrieved"], ["Проверить", "Review"], ["Проверяем объём и навыки. Это может занять несколько минут.", "Reviewing scope and skills. This may take several minutes."], ["Активный таймер · сделка №", "Running timer · deal #"], ["Целостность SQLite и внешние ключи проверены ·", "SQLite integrity and foreign keys passed ·"], ["Сохранить курсы и комиссии в браузере", "Save FX and fee settings on this browser"], ["Сохранить поиск", "Save search"], ["До 30 локальных примеров. Предлагаются только одобренные работы. Проверьте черновики вручную и обновите после изменения разрешений.", "Save up to 30 examples locally. Only approved work appears in suggestions. Edit drafts manually before sending. Refresh older drafts after changing permissions."], ["Сохраните отклик перед отметкой об отправке. Версия останется в истории. Платежи записывайте отдельно от статуса оплаты.", "Save your final proposal version before marking it sent manually. Nexus records that version in history. Paid is a status only. Record payments separately."], ["Сохранённые поиски", "Saved searches"], ["Объём работы", "Scope"], ["Поиск по профилю. Вакансии и проекты отмечены отдельно. Задержка Remotive составляет 24 часа. Внешние результаты временные. Сопоставление локальное.", "Search by profile. Remote roles and freelance projects are labeled separately. Remotive listings are delayed by 24 hours. External previews stay temporary. Keywords and skills are matched locally."], ["Источники поиска", "Search sources"], ["Выбранный период ·", "Selected period ·"], ["Краткий отклик", "Short proposal"], ["Только отобранные ·", "Shortlist only ·"], ["Навыки и инструменты через запятую", "Skills and tools · comma separated"], ["Результаты поиска", "Smart search results"], ["Отчёт установки. Пропущенные папки могут содержать ваши файлы. Общие данные, копии, модели и загрузки исключены.", "Snapshot from installation. Skipped folders may contain custom files. Shared data, backups, models and Downloads are excluded."], ["Сортировка по навыкам, свежести и географии. Проверьте условия в оригинале.", "Sorted by skill score plus freshness and explicit location. Check eligibility in the original."], ["Диагностика запуска ·", "Startup diagnostics ·"], ["Остановите Nexus через Ctrl+C и откройте текущий ярлык. Сначала будет создана страховочная копия. Затем проверьте активные таймеры.", "Stop Nexus with Ctrl+C and reopen the current desktop shortcut. A safety backup will be made first. Check any running timers after recovery."], ["Инструменты ·", "Suggested tools ·"], ["Цель за час (", "Target / hour ("], ["Таймер включает перерывы и время при закрытом Nexus. Минуты округляются и учитываются на дату остановки, минимум одна.", "The timer includes breaks and time while Nexus is closed. Stop to log on the stop date, rounded to the nearest minute, minimum one."], ["Время и доход", "Time & earnings"], ["Записи времени ·", "Time entries ·"], ["Таймер запущен", "Timer started"], ["Тема для Freelancer.com", "Topic sent to Freelancer.com"], ["Цель по доходу в USD за период", "USD net target for selected period"], ["USD · Осталось", "USD · Remaining"], ["До 100 активных проектов. На Freelancer.com передаётся только тема. Сопоставление локальное без ИИ и записи в базу. Проверьте задание и географию.", "Up to 100 active projects. Only the selected topic is sent to Freelancer.com. Rule-based matching runs locally without AI or database storage. Check the original brief and location before quoting."], ["Отчёт об обновлении и очистке", "Update & cleanup report"], ["Выбрать $1000", "Use $1,000"], ["Выбрать $2000", "Use $2,000"], ["Использовать черновик", "Use draft"], ["Используйте одну валюту. Учтите тестирование и передачу работы. Введите реальные комиссии. Применяется большая из минимальной и процентной комиссий. Запас добавляется к максимуму часов. Расчёт остаётся в браузере.", "Use one currency for all amounts. Include testing and handover in your hours. Enter your actual fees. The higher of the percentage and minimum fee applies. The buffer applies to maximum hours. This calculation stays in the browser."], ["Используйте обезличенный или разрешённый материал. Локальная Ollama получает только описание и подтверждённые навыки. Проект не сохраняется. Оставьте вкладку открытой.", "Use your own anonymized brief or material approved for local AI. Only the brief and verified skills go to local Ollama. No project is saved. Keep this tab open."], ["Используйте свои обозначения. Не храните в CRM частные контакты и чужие задания.", "Use your own labels. Keep private contact details and third-party briefs out of the CRM."], ["Подтверждённое совпадение ·", "Verified match ·"], ["Проверьте каждое утверждение. Копирование ничего не отправляет.", "Verify every claim. Copying does not send anything."], ["Уточнить географию", "Verify location"], ["Обработка…", "Working…"], ["Ваш вклад на английском для клиента", "Your contribution in English · client-facing"], ["байт", "bytes"], ["сложность ·", "complexity ·"], ["дн.", "days"], ["сделок", "deals"], ["сделок ·", "deals ·"], ["срок сегодня или истёк · время Киева · баланс по валютам равен поступлениям минус расходы по выбранным сделкам.", "due or overdue · Kyiv time · Balances use recorded receipts minus expenses per currency for filtered deals."], ["событий", "events"], ["примеров", "examples"], ["ч · превышение оценки", "h · Above upper estimate"], ["ч", "hours"], ["ч. Проверьте перед предложением цены.", "hours. Verify before quoting."], ["мин", "min"], ["мин учтено · даты Киева · без фильтров за всё время", "min logged · Kyiv dates · All dates when filters are blank"], ["из", "of"], ["баллов", "pts"], ["· Затраты", "· Costs"], ["· Срок", "· Deadline"], ["· Ставка", "· Effective rate"], ["· Проверьте оценку перед предложением цены.", "· Estimates require your review before quoting."], ["· Основание «", "· Evidence “"], ["· Не учитывается до остановки", "· Excluded until stopped"], ["· Расходы", "· Expenses"], ["· Следующий контакт", "· Follow-up"], ["· Совпадения", "· Matched"], ["· Итог", "· Net"], ["· Нет платежей и расходов", "· No payments or costs recorded"], ["· Превышение", "· Overrun"], ["· Получено", "· Received"], ["· Оценка объёма ·", "· Scope estimate ·"], ["· Отправлено вручную", "· Sent manually"], ["· совпадений", "· matches"], ["Активные записи Jobicy и личные описания до текстового поиска. Для Himalayas используйте", "Active Jobicy listings and personal briefs before text search. For Himalayas use"], ["В выбранной группе могут отсутствовать проекты и контракты.", "This group may contain no projects or contracts."], ["Валюта ISO", "ISO currency"], ["Вернуться к сделке", "Back to deal"], ["Включите переговоры, тестирование, выпуск и поддержку.", "Include discussions, testing, release and support."], ["Возможно совпадение", "Possible match"], ["Всего разборов", "Total assessments"], ["Вторая кнопка индексирует только проекты и контракты независимо от галочки. Для обоих режимов оставьте поле пустым, чтобы использовать профиль.", "The second button indexes only projects and contracts regardless of the checkbox. Leave the field blank to use your profile in either mode."], ["Группировка", "Grouping"], ["Для эксперта", "Expert review"], ["До пяти отзывов ·", "Up to five reviews ·"], ["Доля ответов ·", "Response rate ·"], ["Записей", "Listings"], ["Лимит внешнего AI · $0", "External AI limit · $0"], ["Навыки ·", "Skills ·"], ["Нет событий", "No events"], ["Ничего не отправлено. Проверьте имена и конфиденциальные сведения, удалите их вручную перед копированием.", "Nothing sent. Remove names and confidential information before copying."], ["Обнаружено", "Detected"], ["Оригинал", "Original"], ["Открыть общую ленту", "Open feed"], ["По смыслу ·", "Semantic ·"], ["Подходящие без решения ·", "Awaiting review ·"], ["Полнота факторов", "Factor coverage"], ["Посмотреть в общей ленте", "View in feed"], ["Продолжить индексацию в «Локальный AI»", "Continue indexing in Local AI"], ["Ручной просмотр проектов через API. Токен отправляется только при запросе к Freelancehunt. Nexus не записывает его в базу. Для подробностей введите его повторно, если он не задан в окружении. Проекты не сохраняются в ленту и не передаются ИИ.", "Manual API preview. The token is sent only to Freelancehunt on request and is never stored in the database. Re-enter it for details unless set in the environment. Projects are neither saved to the feed nor passed to AI."], ["Скрыто по решению «Пропустить» до проверки индекса и источника AI —", "Skipped before checking index and AI source —"], ["Смысловой поиск · в индексе", "Semantic search · indexed"], ["Сходство ·", "Similarity ·"], ["Сходство от −1 до 1 показывает близость текстов. Балл рядом с решением рассчитывается отдельно по правилам профиля.", "Similarity from −1 to 1 measures text proximity. The decision score uses separate profile rules."], ["Только мои навыки (приоритет)", "Prioritize my skills only"], ["Успех", "Success"], ["активных", "active"], ["записей · страница", "listings · page"], ["из", "of"], ["общую ленту", "the feed"], ["№ сделки с другой площадки, пусто для отвязки", "Deal ID from another platform, blank to unlink"], ["◐ Theme", "◐ Theme"], ["История платежей изменилась. Запись не добавлена. Проверьте последние операции.", "Payment history changed. Nothing was added. Check the latest entries before trying again."], ["Остановите таймер перед добавлением времени за сегодня. Запись не добавлена.", "Stop the active timer before adding time for today. Nothing was added."], ["Nexus · рабочее пространство", "Nexus · Workspace"], ["← Лента", "← Feed"]]);
+labels.push(...`Частичная загрузка|Partial import
+нет данных|no data
+Навыки|Skills
+Экономика|Economics
+Сложность|Complexity
+Сроки|Timeline
+Конкуренция|Competition
+Надёжность|Reliability
+новых|new
+изменено|updated
+В очереди|Queued
+проверено|checked
+Не указан|Not specified
+Уточнить географию|Check location
+Нет подтверждённого совпадения|No verified match
+Нет расчёта проекта|No project estimate
+Профиль обновлён|Profile updated
+Портфолио обновлено.|Portfolio updated.
+Таймер остановлен|Timer stopped
+Таймер отменён|Timer cancelled
+Учтённые минуты|Work minutes
+Отменённые минуты|Voided minutes
+Время|Time
+Отобрано|Shortlist
+Обычный|Standard
+Верх страницы|Back to top
+Ручная копия создана|Manual backup created
+отправка только вручную|manual sending only
+Облако|Cloud
+Умный подбор|Smart matches
+Избранное|Saved
+Автосинхронизация статусов|Automatic status sync
+Только связанные сделки, каждые 5 минут при открытом Nexus. Оплаты, новые сделки и удаления требуют ручной проверки.|Linked deals only, every 5 minutes while Nexus is open. Review payments, new deals and deletions manually.
+Включить синхронизацию|Enable sync
+Отключить синхронизацию|Disable sync
+Проверить сейчас|Check now
+Последняя проверка|Last check
+Изменено|Changed
+Проверить вручную|Review manually
+Обмен прерван. При включённой синхронизации Nexus повторит проверку.|Sync interrupted. Nexus will retry if enabled.
+Обновите список после фоновой проверки. Для ручного обмена используйте кнопки сделки.|Refresh after a background check. Use deal buttons for manual sync.
+/saved · избранное в Telegram. /settings · порог и тихие часы.|/saved · Telegram favorites. /settings · threshold and quiet hours.
+Настройки изменились. Показаны актуальные значения. Проверьте их перед сохранением.|Settings changed. Review the latest values before saving.
+Здесь все активные заказы с оценкой «Подходит».|All active listings marked as a fit.
+Нет активных избранных заказов.|No active favorites.
+← Назад|← Previous
+Далее →|Next →
+Журнал Telegram|Telegram log
+Проверка установки|Installation check
+На компьютере|On this computer
+Пример|Demo
+↻ Обновить|↻ Refresh
+Журнал Telegram ↔ CRM|Telegram log ↔ CRM
+Выберите направление для каждой сделки. Изменения передаются по нажатию кнопки. Клиенту ничего не отправляется.|Choose the direction for each deal. Sync runs on button press. Nothing is sent to the client.
+В Telegram передаются только площадка, случайный код, статус и служебные идентификаторы. Имя клиента, заметки, файлы и локальные финансы остаются на компьютере.|Only the platform, random code, status and technical identifiers are shared. Client names, notes, files and local finances stay on this computer.
+Ошибка синхронизации. Проверьте подключение, дату и журнал Telegram. Обновите список перед повтором.|Sync failed. Check the connection, date and Telegram log. Refresh before retrying.
+Статус синхронизирован. Обновите журнал в Mini App.|Status synced. Refresh the Mini App log.
+Из CRM в Telegram|From CRM to Telegram
+Если запись уже есть в Telegram, свяжите её ниже со сделкой того же статуса.|For an existing Telegram entry, link a deal with the same status below.
+Выберите площадку|Choose platform
+Добавить в журнал Telegram|Add to Telegram log
+Нет подтверждения|Awaiting confirmation
+Повторить с прежним кодом|Retry with the same code
+Связь недоступна. Удаления не переносятся.|Link unavailable. Deletions are not synced.
+Подтвердить совпадение|Confirm matching status
+Передать статус в Telegram|Send status to Telegram
+Выберите сделку|Choose deal
+Связать без копирования|Link without copying
+Сделки ↗|Deals ↗
+Запись изменилась. Сверьте новый вариант.|Entry changed. Review the latest version.
+Уже перенесено.|Already imported.
+Уже перенесено|Already imported
+Сделка №|Deal #
+Дата оплаты и учёта часов|Payment and work date
+Обновить сделку|Update deal
+Создать сделку|Create deal
+и учесть оплату|and record payment
+Записей пока нет|No entries yet
+требует внимания|needs attention
+Локальный ИИ|Local AI
+Проверить Ollama|Check Ollama
+Локальная подборка|Local matches
+Пример подбора|Sample matches
+Облако ещё не подключено|Cloud not connected
+Не удалось обновить данные|Refresh failed
+Нет свежего сигнала|Heartbeat overdue
+Мониторинг на связи|Monitoring online
+Киев|Kyiv
+Проверено|Screened
+Рекомендаций|Recommended
+Уточнить регион|Check location
+Источников|Sources
+Отбор|Screening
+уникальных|unique
+повторов|duplicates
+Ниже порога|Below threshold
+С ограничениями|Restricted
+Последний импорт|Last import
+Все источники ↗|All sources ↗
+нет привязки|not linked
+включён|enabled
+уведомления приостановлены|notifications paused
+Получить код|Get code
+Приостановить|Pause
+Настроить доставку|Delivery settings
+Каналы|Channels
+Порог|Threshold
+Нет подтверждённых отправок по вакансиям пока нет.|No confirmed job alerts yet.
+Настройки и расписание ↗|Settings and schedule ↗
+Оценка сохранена. Подборка обновлена.|Rating saved. Matches updated.
+Карточка уже вышла из подборки.|Listing no longer available.
+Оценка реальных заказов|Review live listings
+Оценено|Reviewed
+первая цель|initial goal
+Доступно для оценки|Ready to review
+Подходит|Good match
+Уточнить|Check details
+Мимо|Skip
+В личном чате бота отправьте|In the private bot chat, send
+Комиссии и журнал откликов|Fees and proposal log
+В Telegram откройте|In Telegram, open
+После ручной подачи заявки запишите|After applying manually, record
+Расчёт доходности|Earnings estimate
+Отклик и портфолио|Proposal and portfolio
+Настроить облачный отбор|Cloud matching settings
+Регионы|Regions
+Форматы|Work types
+Знакомые задачи|Familiar tasks
+Темы портфолио|Portfolio topics
+Порог Telegram|Telegram threshold
+Минимум USD за час|Minimum USD per hour
+Минимум USD за проект|Minimum USD per project
+Тихие часы с (Киев)|Quiet hours from (Kyiv)
+Тихие часы до|Quiet hours until
+Cloudflare AI для разрешённых источников|Cloudflare AI for approved sources
+Уведомления в привязанный чат|Notify linked chat
+Сохранить на сервере|Save to server
+Состояние источников|Source health
+Требуют внимания|Needs attention
+С оценкой «Подходит»|Marked as good matches
+Подборка для проверки|Listings to review
+Локальные сделки ↗|Local deals ↗
+Поиск в подборке|Search matches
+Моя оценка|My rating
+Все карточки|All listings
+Без оценки|Unrated
+Не подходит|Not a match
+Сортировка|Sort by
+По рейтингу|Score
+По нижней оценке $/ч|Minimum estimated $/h
+Сначала свежие|Newest first
+Без флагов выше|Unflagged first
+Сбросить фильтры|Clear filters
+Отметки действуют до закрытия вкладки.|Marks last until this tab closes.
+Оценка из 100|Score out of 100
+Оценка Nexus|Nexus score
+Рекомендуется|Recommended
+На проверку|For review
+Черновик отклика|Proposal draft
+Локальная оценка ИИ по карточке|Local AI review
+Вопрос от AI|AI question
+Разбор Ollama|Ollama analysis
+Открыть ↗|Open ↗
+Пока нет активных записей|No active listings
+Заполните|Complete
+Интеграции|Integrations
+В подборке нет сохранённых карточек.|No saved listings in these matches.
+Выбрать заказы ↗|Browse listings ↗
+Уточнить доступность из Украины|Check eligibility from Ukraine
+Основная задача — маркетинг|Primary task is marketing
+Регион вне профиля|Location outside profile
+Проверить дату|Check date
+Вне направлений|Outside focus areas
+Побочное упоминание|Incidental mention
+Заказ|Project
+Контракт|Contract
+Штат|Employment
+Распределение заказов|Listing breakdown
+Скрыть|Hide
+Быстрый переход|Quick navigation
+Инструменты и настройки|Tools and settings
+До 30 попыток в день|Up to 30 attempts per day
+Интервал от 15 минут|At least 15 minutes apart
+Тихие часы по Киеву|Quiet hours in Kyiv
+Частые причины без учёта лимита и прошлых отправок. См. /quality.|Common reasons before limits and previous alerts. See /quality.
+Уведомления Telegram|Telegram alerts
+Источники заказов|Listing sources
+Избранное в облаке|Cloud favorites
+Сделки|Deals
+В очереди|Queued
+Отправлено|Sent
+Нет подтверждения|Unconfirmed
+Отправок по вакансиям пока нет.|No job alerts sent yet.
+Нет свежего сигнала|Heartbeat overdue
+Проверить дату|Check date
+Настройки|Settings
+Подходит|Good match
+Рабочее пространство|Workspace
+Рабочий день|Workspace
+Дни в расчёте|Days included in totals
+Настроить обзор|Customize overview
+Период|Period
+За 7 дней|Last 7 days
+За 30 дней|Last 30 days
+За 90 дней|Last 90 days
+Динамика и источники|Trends and sources
+Столбцы|Bars
+Активность|Activity
+Деньги|Money
+По умолчанию|Reset layout
+заказов|listings
+Нет данных за период|No data for this period
+Данные по дням. Используйте стрелки влево и вправо.|Daily values. Use the left and right arrows.
+Скопировать отклик|Copy proposal
+Вернуть исходный текст|Restore original
+Проверьте текст и отправьте вручную. Правки действуют до ухода со страницы.|Review and send manually. Edits last until you leave this page.
+Облачный журнал|Cloud log
+Проверить формат|Check format
+Проверить цену и период|Verify price and billing period
+Проверить требуемый опыт|Check experience requirements
+Нет совпадения с навыками|No matching skills
+Смежная специализация|Related field
+Ниже минимума|Below minimum
+Формат не указан|Work type unknown
+Уточнить оплату за час или проект|Check hourly or project pricing
+Цена не указана|Budget not specified
+Сложность|Difficulty
+Средняя|Medium
+Высокая|High
+Низкая|Low
+оценивать по этапам|estimate by milestone
+Нет надёжного пересчёта в USD|No reliable USD conversion
+Сверьте профиль и сделки|Check profile and deals
+Проверить условия задания|Check project conditions
+Рассчитать цену проекта|Project price calculator
+Введите свои условия. Резерв увеличивает только время. Суммы до налогов.|Enter your own figures. The buffer applies to hours only. Prices exclude taxes.
+Часы|Hours
+Цель USD/ч|Target USD/h
+Комиссия %|Fee %
+Расходы USD|Expenses USD
+Резерв %|Time buffer %
+Точечные задачи|Small fixes
+Готовность отклика|Proposal readiness
+Задача в названии|Task in title
+Пример GitHub|GitHub example
+Цена и период|Price and billing unit
+Регион|Location
+Точечная задача|Small fix
+Если оплата за проект|If billed per project
+Ориентир за проект|Estimated project price
+часов|hours
+час|hour
+До налогов|Before tax
+Комиссия|Fee
+Расходы|Expenses
+Мониторинг|Monitoring
+Мониторинг 4.0|Monitoring 4.0
+Источники вакансий|Listing sources
+Проверить пропуски|Possible missing listings
+Часть ленты|Partial feed
+Доступен|Available
+Задержка обновления|Update delayed
+Нет новых записей|No new entries
+нет импорта|No imports
+записей|records
+карточек|cards
+до 30 лучших|top 30
+Киев|Kyiv
+включён|enabled
+Комиссии и журнал откликов|Fees and proposal log
+Каналы|Channels
+отправка только вручную|manual submissions only
+Отбор|Selection
+уникальных|unique
+повторов|duplicates
+Ниже порога|Below threshold
+С ограничениями|Restricted
+Оценка Nexus|Nexus assessment
+На проверку|Review required
+Рекомендуется|Recommended
+До вычетов|Before deductions
+Средняя|Moderate
+Сложность|Complexity
+ИИ|AI
+компоненты и тесты|components and tests
+ИИ может помочь с кодом и тестами|AI can help with code and tests
+Проверить дату|Check date
+Отправлено|Sent
+К началу страницы|Back to top
+В Telegram откройте /costs для проверки сценария. Пример команды|Use /costs in Telegram to check your settings. Example command
+В личном чате Nexus отправьте /preview для примера уведомления. Текст и ссылка копируются отдельно.|Send /preview to Nexus in a private chat to see a sample alert. Copy the text and link separately.
+Для части проектов нужно уточнить доступность из Украины. Эти проекты учитываются отдельно от рекомендаций.|Some projects require a location check for Ukraine. They are counted separately from recommendations.
+Нажмите «Сохранить» под оценкой. До 500 последних оценок учитываются в облаке. «Уточнить» и «Не подходит» отключают уведомления по этой карточке. Часы — ориентир по типу задачи.|Select Save below the rating. The cloud uses up to 500 recent ratings. Choosing Clarify or Not a fit stops alerts for this listing. Hours are estimates based on task type.
+Отдельный профиль на сервере. Указывайте только ключевые слова через запятую, без личных данных. До 30 значений на поле. Ноль отключает проверку цены.|Separate cloud profile. Enter comma-separated keywords without personal data. Up to 30 entries per field. Zero turns off price checks.
+Показаны отмеченные карточки из текущей подборки.|Showing starred listings in this selection.
+для списка кодов и настроек. Пример|for codes and settings. Example
+задаёт 10% комиссии, $15 расходов и цель $20/ч только для Freelancer.com. Замените числа своими. Для возврата к общему сценарию используйте|sets a 10% fee, $15 expenses and a $20/h target for Freelancer.com only. Replace with your figures. To restore the general settings, use
+задаёт комиссию 10%, расходы $15 на проект и цель $20/ч для всех площадок. Налоги не включены. Для сброса отправьте /costs reset.|sets a 10% fee, $15 per project and a $20/h target for all platforms before tax. Send /costs reset to clear.
+покажет конверсию и расчётную ставку по площадкам. Запись в журнале не отправляет сообщение заказчику.|shows conversion and estimated rates by platform. Logging a proposal does not contact the client.
+покажет статистику. Пример из /preview в неё не входит.|shows statistics. The /preview example is excluded.
+Локальный режим|Local mode`.split('\n').map(x=>x.split('|')));
+const months='января февраля марта апреля мая июня июля августа сентября октября ноября декабря'.split(' ');
+function fragments(t){
+ if(en)t=t.replaceAll('Работа с понедельника','Logged since Monday').replaceAll('Осталось по верхней оценке','Hours remaining at upper estimate').replaceAll('Без оценки','No estimate').replaceAll('разница сумм (факт − план)','difference (actual − planned)').replaceAll('с начала месяца','month to date').replaceAll('прогноз к концу месяца','month-end forecast').replace(/(\d) мин/g,'$1 min');
+ if(en)t=t.replace(/Nexus\s*\/\s*Локальный режим/g,'Nexus / Local mode').replace(/(\d) ч(?=\s|$)/g,'$1 h').replaceAll('/ч','/h').replace(/(\d)(\s+)С ограничениями/g,'$1$2Restricted').replace(/(\d{1,2}) ([а-я]+) (\d{4}) г\./g,(str,d,m,y)=>months.includes(m)?y+'-'+String(1+months.indexOf(m)).padStart(2,'0')+'-'+d.padStart(2,'0'):str);
+ return t.split(/(\s*·\s*|, )/).map(part=>{
+ const key=part.trim();
+ if(tr.has(key))return part.replace(key,tr.get(key));
+ return part.replace(/^(\s*)(.+?)(\s+(?:\d|\?|Jobicy|Himalayas|USD|EUR).*)$/,(a,b,c,d)=>b+translate(c)+d)
+ .replace(/^(\s*\d+\s+)(.+?)\s*$/,(a,b,c)=>b+translate(c));
+ }).join('');
+}
+labels.push(['Обзор','Overview'],['Заказы','Orders'],['Избранное','Saved'],['Отклики','Proposals'],['Интеграции','Integrations'],['AI-центр','AI center'],['Поиск заказов…','Search orders…'],['Работа','Work'],['Отчёты','Reports'],['Система','System'],['Динамика активности','Activity'],['Источники заказов','Listing sources'],['Новые заказы','New listings'],['Доля ответов','Response rate'],['Поступления','Receipts'],['Рекомендуемые заказы','Recommended listings'],['Все заказы','All listings']);
+labels.push(...[["При включении в Supabase передаются имена клиентов, названия, этапы, даты и следующие действия 150 последних сделок, последние 300 операций с суммами и валютой и все карточки портфолио. Изменения из привязанного Telegram применяются на этом ПК каждые 5 минут, пока открыт Nexus. Удаления с телефона нет.", "Enabling sync sends client names, titles, stages, dates and next actions for the latest 150 deals, amounts and currencies for the latest 300 transactions, and all portfolio samples to Supabase. Updates from your linked Telegram account are applied every five minutes while Nexus is open. Mobile deletion is disabled."], ["Передавать подзадачи, отметки и даты в Workspace", "Share tasks, completion and due dates with Workspace"], ["Сводка сроков в Telegram раз в день с 09:00 по Киеву. При паузе обмена напоминания по последнему снимку возможны до 48 часов.", "Daily deadline digest in Telegram after 09:00 Kyiv time. After pausing sync, reminders based on the last snapshot may continue for up to 48 hours."], ["Мобильный таймер и аналитика. Передавать часы, план, итоговые суммы по сделкам, загрузку и прогноз по валютам.", "Mobile timer and analytics. Share hours, estimates, deal totals, workload and forecasts by currency."], ["Еженедельный отчёт о часах и суммах в личный чат Telegram. Требуется включить аналитику.", "Weekly hours and money report in the private Telegram chat. Requires analytics."], ["Только связанные сделки, каждые 5 минут при открытом Nexus. Оплаты, новые сделки и удаления требуют ручной проверки.", "Linked deals only, every five minutes while Nexus is open. Review payments, new deals and deletions manually."], ["Обновите список после фоновой проверки. Для ручного обмена используйте кнопки сделки.", "Refresh after the background check. Use the deal buttons to sync manually."], ["Планирование", "Planning"], ["Сохранить планирование", "Save planning settings"], ["Синхронизировать сейчас", "Sync now"], ["Приостановить обмен", "Pause sync"], ["Ожидание очистки облачной копии", "Waiting to clear cloud copy"], ["Разрешаю передачу и изменение этих данных", "I allow these records to be transferred and edited"], ["Включить Workspace", "Enable Workspace"], ["Копия удалена", "Cloud copy deleted"], ["Синхронизировано", "Synced"], ["Привязка изменилась. Проверьте Telegram и очистите копию перед повторным подключением.", "Account changed. Check Telegram and clear the copy before reconnecting."], ["Проверьте конфликт в Workspace. Версия ПК сохранена.", "Check the conflict in Workspace. The desktop version was kept."], ["Обмен не завершён. Проверьте подключение.", "Sync incomplete. Check your connection."], ["Удалить копию из облака", "Delete cloud copy"], ["Очистить только Workspace, включая ожидающие изменения. Локальные записи сохранены.", "Clear Workspace and pending edits. Local records are retained."], ["Очистить и отключить", "Clear and disconnect"], ["Автосинхронизация статусов", "Automatic status sync"], ["Включить синхронизацию", "Enable sync"], ["Отключить синхронизацию", "Disable sync"], ["Последняя проверка", "Last check"], ["Проверить вручную", "Review manually"], ["Обмен прерван. При включённой синхронизации Nexus повторит проверку.", "Sync interrupted. Nexus will retry if enabled."], ["Календарь", "Calendar"], ["Сроки и подзадачи в выборке", "Due dates and tasks in this selection"], ["↗ следующий контакт. Переход между месяцами сбрасывает фильтры.", "↗ next contact. Switching months resets filters."], ["План и факт", "Plan vs actual"], ["Оценка изменилась. Проверьте данные.", "The estimate changed. Review the current version."], ["Несколько валют. Единая ставка не рассчитывается.", "Multiple currencies. No combined rate."], ["Факт до налогов", "Actual before tax"], ["План после затрат", "Planned net"], ["Изменить оценку сделки", "Edit deal estimate"], ["Затраты и комиссии", "Costs and fees"], ["От, ч", "Minimum hours"], ["До, ч", "Maximum hours"], ["Сохранить оценку", "Save estimate"], ["Подзадачи", "Tasks"], ["Изменить список · до 12 пунктов. Очистите название для удаления.", "Edit up to 12 tasks. Clear a title to remove the task."], ["Список изменён на другом устройстве. Проверьте актуальную версию.", "The list changed on another device. Review the current version."], ["Сохранить подзадачи", "Save tasks"], ["Денежный поток", "Cash flow"], ["Поступления и расходы за выбранные даты. Остаток до налогов и доля от поступлений.", "Income and costs for selected dates. Net before tax and share of income."], ["Загрузка и прогноз", "Workload and forecast"], ["Активных проектов", "Active projects"], ["Без оценки", "No estimate"], ["Нет операций за текущий месяц.", "No transactions this month."], ["Без фильтра периода. С 8-го числа к факту прибавляется средний остаток за завершённый день × число оставшихся дней. До налогов.", "All transactions this month. From day 8 the projection adds the average daily net for completed days multiplied by the days remaining, before taxes."], ["Площадки в выборке", "Sources in sample"], ["Нет записей в выборке", "No listings in sample"], ["Требуется присутствие на месте", "On-site work required"], ["Пропущено записей", "Skipped records"], ["Проверка установки", "Installation check"], ["← Назад", "← Back"], ["Вперёд →", "Next →"], ["Пн", "Mon"], ["Вт", "Tue"], ["Ср", "Wed"], ["Чт", "Thu"], ["Пт", "Fri"], ["Сб", "Sat"], ["Вс", "Sun"], ["Выполнено 1", "Done 1"], ["Подзадача 1", "Task 1"], ["Срок 1", "Due 1"], ["Выполнено 2", "Done 2"], ["Подзадача 2", "Task 2"], ["Срок 2", "Due 2"], ["Выполнено 3", "Done 3"], ["Подзадача 3", "Task 3"], ["Срок 3", "Due 3"], ["Выполнено 4", "Done 4"], ["Подзадача 4", "Task 4"], ["Срок 4", "Due 4"], ["Выполнено 5", "Done 5"], ["Подзадача 5", "Task 5"], ["Срок 5", "Due 5"], ["Выполнено 6", "Done 6"], ["Подзадача 6", "Task 6"], ["Срок 6", "Due 6"], ["Выполнено 7", "Done 7"], ["Подзадача 7", "Task 7"], ["Срок 7", "Due 7"], ["Выполнено 8", "Done 8"], ["Подзадача 8", "Task 8"], ["Срок 8", "Due 8"], ["Выполнено 9", "Done 9"], ["Подзадача 9", "Task 9"], ["Срок 9", "Due 9"], ["Выполнено 10", "Done 10"], ["Подзадача 10", "Task 10"], ["Срок 10", "Due 10"], ["Выполнено 11", "Done 11"], ["Подзадача 11", "Task 11"], ["Срок 11", "Due 11"], ["Выполнено 12", "Done 12"], ["Подзадача 12", "Task 12"], ["Срок 12", "Due 12"]]);
+labels.push(...[["Версии и отправки", "Versions and submissions"], ["Отправленные сделки", "View submitted deals"], ["Последняя версия", "Latest version"], ["Откройте", "Open a"], ["заказ", "listing"], ["и сохраните версию отклика в карточке сделки.", "and save a proposal version in the deal details."], ["Умный подбор ↗", "Smart matches ↗"], ["Облачное избранное", "Cloud favorites"], ["Проверить источники", "Check sources"], ["Сделки на компьютере", "Local deals"], ["Подходит в облаке ↗", "Cloud matches ↗"], ["Избранное · активные заказы на этапе «Сохранено». Этап меняется в карточке сделки.", "Saved · Active listings in the Saved stage. Change the stage in the deal details."], ["По смыслу", "Semantic match"], ["В тексте «", "In the text “"], ["Сходство", "Similarity"], ["Добавить проект", "Add project"], ["Поиск по проектам и навыкам", "Search projects and skills"], ["Использование в черновиках", "Use in proposals"], ["Все проекты", "All projects"], ["Разрешено", "Approved"], ["Личные", "Private"], ["Редактировать ↓", "Edit ↓"], ["Поиск · Freelancer.com и 8 источников", "Local search · Freelancer.com and 8 other sources"], ["Указаны номер разрешения и OAuth-токен. Доступ проверяется при запросе.", "Permission ID and OAuth token provided. Access is checked when you search."], ["Выключен. Нужны письменное разрешение и OAuth-токен.", "Local API disabled. Written permission and an OAuth token are required."], ["Условия", "Terms"], ["Ключ указан", "Key configured"], ["Получить ключ API", "Get an API key"], ["поиск по заголовку. Get on Board · категория Programming.", "search by title. Get on Board · Programming category."], ["Library объединяет сохранённые объявления Jobicy и Himalayas. Другие источники открываются по запросу без записи в базу. Заполните навыки в профиле.", "The library includes saved Jobicy and Himalayas listings. Other sources are searched on demand without saving results. Add your skills to your profile."], ["можно с", "available from"], ["Отменить ожидание", "Cancel wait"], ["Продолжение импорта после проверки свежих заказов", "Continue importing after checking new listings"], ["пауза", "paused"], ["7 дней", "7 days"], ["30 дней", "30 days"], ["Этот месяц", "This month"], ["Всё время", "All time"], ["Возможностей без дублей", "Unique opportunities"], ["Первые отклики", "First proposals"], ["С оплатой", "Paid deals"], ["Результаты по источникам", "Results by source"], ["Победы", "Wins"], ["возможностей", "opportunities"], ["Nexus / Локальный режим · Europe/Kyiv · отправка только вручную", "Nexus / Local mode · Europe/Kyiv · manual sending only"], ["База Nexus 3.1.1", "Nexus 3.1.1 database"], ["Поиск заказов", "Search listings"], ["Занятость", "Employment type"], ["Порядок", "Sort order"], ["Например, Telegram", "e.g. Telegram"], ["Канбан", "Kanban"], ["Список сделок", "Deal list"], ["Этап уже изменён. Проверьте карточку перед перемещением.", "The stage has changed. Check the deal before moving it."], ["Этап обновлён. Фильтр может скрыть перемещённую сделку.", "Stage updated. Your filters may hide the deal."], ["Перетащите карточку в колонку или выберите этап в списке. Отметки остаются в Nexus.", "Drag a card to a column or select a stage from the list. Changes stay in Nexus."], ["Переместить", "Move"], ["Аналитика сделки", "Deal analytics"], ["Площадка", "Platform"], ["Вручную", "Manual"], ["Специализация", "Specialty"], ["Без категории", "Uncategorized"], ["Метки применяются ко всей истории сделки. Для импортированных объявлений источник задаёт площадка.", "Labels apply to the entire deal history. Imported listings retain their original platform."], ["Подключите облако Nexus, чтобы открыть журнал.", "Connect Nexus Cloud to open the log."], ["У сделки уже есть часы, таймер или поступление. Сверьте её вручную во избежание двойного учёта.", "This deal already has logged hours, a timer or a payment. Check it manually to avoid double counting."], ["Запись перенесена. Откройте сделку для проверки.", "Entry transferred. Open the deal to verify it."], ["При оплате укажите дату для поступления и суммарных часов. Расчётные комиссии автоматически не списываются. Удаление записи из бота сохранит локальную сделку.", "When recording a payment, choose a date for the receipt and total hours. Estimated fees are not deducted automatically. Removing a bot entry keeps the local deal."], ["USD до вычетов", "USD before deductions"], ["Этапы или суммы расходятся. Проверьте сделку вручную.", "Stages or amounts differ. Review the deal manually."], ["После ручной отправки отклика отметьте его в личном чате бота. Пример команды", "After sending a proposal manually, log it in your private bot chat. Example"], [". Выберите собственный код и обновите список. Оценка «Подходит» сама по себе сделку не создаёт.", ". Choose your own code and refresh the list. Marking a listing as a good match does not create a deal."], ["Проверка установки · RC9(1)", "Installation check · RC9(1)"], ["Сверьте количество сделок с предыдущей версией. Проверка читает данные и не восстанавливает их из копии.", "Compare the deal count with your previous version. This check only reads data. It does not restore a backup."], ["Проверка генерации и смыслового поиска использует два тестовых запроса к локальной службе Ollama. Интернет и данные заказов для них не нужны. Загрузка моделей может занять несколько минут.", "Generation and semantic search checks run two local Ollama requests without internet access or listing data. Models may take several minutes to load."], ["По вашему профилю и правилам 3.1.1. Показаны до 150 последних активных записей. Данные остаются на компьютере.", "Based on your profile and the 3.1.1 rules. Shows up to 150 recent active listings. Data stays on this computer."], ["Три вымышленных заказа. Баллы иллюстративные. Пример не отправляется в Telegram.", "Three fictional listings with sample scores. No Telegram messages are sent."], ["Локальная версия работает независимо. Закройте приложение и запустите Connect-Cloud.cmd из папки пилота.", "Local mode works independently. Close the app and run Connect-Cloud.cmd from the pilot folder."], ["Проверьте подключение, ключ и состояние функции. Для привязанного чата второй код не выдаётся.", "Check your connection, key and function status. A linked chat cannot receive a second code."], ["В течение 10 минут отправьте @nexus_ai_dropbot в личный чат", "Within 10 minutes, send the following to @nexus_ai_dropbot in a private chat"], ["Настройки сохранены. Изменения доставки вступят в силу при следующем запуске.", "Settings saved. Delivery changes take effect on the next run."], [". Вы получите реальный заказ с кнопками оценки. Повторная оценка заменяет прежнюю. Команда", ". You will receive a real listing with rating buttons. A new rating replaces the previous one. The command"], ["Комиссии и журнал откликов · RC9(1)", "Fees and proposal log · RC9(1)"], [". Обновите статус тем же кодом, указав won или lost. После оплаты отправьте", ". Update the status using the same code and won or lost. After payment, send"], [", где 300 — полученные доллары до вычетов, а 12 — фактические часы. Замените web01 своим кодом без данных клиента.", ", where 300 is the amount received in USD before deductions and 12 is the actual time in hours. Replace web01 with a code that contains no client data."], ["/day — подборка за сегодня по Киеву. /top — до трёх актуальных вариантов. /rate 300 12 10 15 — разовая проверка для бюджета $300 и 12 часов.", "/day shows today’s picks in Kyiv time. /top lists up to three current matches. /rate 300 12 10 15 checks a $300 budget for 12 hours."], ["требуют внимания (", "need attention ("], ["карточек · до 30 лучших", "listings · top 30"], ["Пока нет рекомендаций. Ниже можно вручную проверить близкие совпадения и причины снижения балла.", "No recommendations yet. Review near matches and see why their scores were lower."], ["Оценка из 100", "Score out of 100"], ["профиль", "profile"], ["и обновите доступные источники в разделе", "and refresh the available sources under"], ["В текущей подборке нет предложений с оценкой от 20 баллов. Проверьте состояние источников.", "No listings scored 20 or higher. Check source status."], ["Навык, название, регион", "Skill, title or location"], ["Перенести записи из Telegram ↗", "Import entries from Telegram ↗"], ["Сегодня", "Today"], ["Сроки и подзадачи в выборке · ↗ следующий контакт. Переход между месяцами сбрасывает фильтры.", "Deadlines and subtasks in this selection · ↗ Next contact. Changing months resets filters."], ["Сделок в выборке", "Matching deals"], ["Клиентов", "Clients"], ["Сегодня ↗", "Today ↗"], ["Просрочено ↗", "Overdue ↗"], ["Все сроки", "All dates"], ["Просрочено", "Overdue"], ["В текущей выборке", "In this selection"], ["Срок действия", "Due date"], ["п. п.", "pp"], ["Без сравнения", "No comparison available"], ["Поступления минус расходы", "Payments received minus expenses"], ["За этот период нет новых заказов.", "No new listings in this period."], ["Добавить вручную", "Add manually"], ["Сравнение с предыдущим периодом. Заказы учитываются при добавлении, отклики — по первой отправке группы, ответы — по текущему состоянию. Поступления показаны без вычета расходов.", "Compared with the previous period. Listings count when added, proposals on the first submission per group and replies by current status. Receipts are shown before expenses."], ["Пока нет активных совпадений. Проверьте", "No active matches yet. Check your"], ["навыки профиля", "profile skills"], ["и", "and"], ["загрузку заказов", "listing imports"], ["Синхронизация", "Sync"], ["Настроить источники", "Configure sources"], ["Успешная загрузка", "Last successful import"], ["Проверить доступ", "Check access"], ["В очереди · не ранее", "Queued · earliest start"], ["Обновить показатели", "Refresh metrics"], ["Валюта поступлений", "Payment currency"], ["Показатели", "Metrics"], ["Результаты", "Results"], ["Рекомендации", "Recommendations"], ["Работа с понедельника", "Logged since Monday"], ["мин Осталось по верхней оценке", "min · Hours remaining at upper estimate"], ["ч Без оценки", "h · No estimate"], ["с начала месяца", "month to date"], ["прогноз к концу месяца", "month-end forecast"], ["Нет финансовых операций за период.", "No transactions in this period."], ["Итого до налогов", "Net before tax"], ["Цель за период · USD", "Period target · USD"], ["Прогресс учитывает только USD. Убыток увеличивает остаток до цели.", "Only USD counts toward this target. Losses increase the amount remaining."], ["Первая отправка группы определяет период и источник. Учитываются поступления после отправки по текущий момент.", "The first submission in each group determines the period and source. Receipts are counted from that submission through today."], ["Максимум в ячейке", "Highest cell value"], [". Нажмите ячейку для детализации.", ". Select a cell for details."], ["За период нет событий.", "No events in this period."], ["Воронка продаж", "Sales funnel"], ["Открыть CRM", "Open CRM"], ["Первая отправка группы за выбранный период. Откройте этап, чтобы перейти к сделкам.", "Groups first submitted in this period. Select a stage to view its deals."], ["Нет сделок", "No deals"], ["Последний этап требует и победы, и поступления. Разница показывает, сколько групп ещё не дошли до следующего этапа.", "The last stage requires both a win and a payment. The difference shows how many groups have yet to reach the next stage."], ["Тепловая карта", "Activity heatmap"], ["Киев · по часам", "Kyiv · by hour"], ["Публикации", "Listings posted"], ["Отправки", "Proposals sent"], ["Время публикации активных объявлений из локальной ленты за выбранный период. Загрузка в Nexus могла произойти позже.", "Posting times for active listings in your local feed during this period. Nexus may have imported them later."], ["Все ручные отметки отправки за выбранный период.", "All proposals marked as sent manually in this period."], ["Рейтинг площадок", "Platform rankings"], ["Показать все 22", "Show all 22"], ["Первые 20 по числу оплаченных групп, затем по победам, ответам и отправкам. Без отправок место не присваивается. Название в каталоге не означает подключение API.", "Top 20 by paid groups, then wins, replies and submissions. Platforms without submissions are unranked. A catalog entry does not imply an API connection."], ["Оплаты", "Payments"], ["Итог", "Net"], ["вне рейтинга · отправлено", "unranked · sent"], ["с оплатой", "paid"], ["Оплаты — доля и число групп с поступлением в любой валюте после отправки. Итог — денежные операции в выбранной валюте за период. Отметить площадку ручной сделки можно в её карточке.", "Payments show the number and share of groups with receipts in any currency after submission. Net covers transactions in the selected currency and period. Set the platform for a manual deal in its details."], ["Карта специализаций", "Performance by specialty"], ["Выберите специализацию в карточке сделки. Отправки относятся к первой сделке группы, деньги — к сделке с операцией.", "Choose a specialty in the deal details. Submissions count toward the first deal in a group. Transactions count toward the deal where they were recorded."], ["отправок", "submissions"], ["побед", "wins"], ["Нет отправок и платежей за период.", "No submissions or payments in this period."], ["Календарь заработка", "Earnings calendar"], ["Факт за месяц", "Month to date"], ["Прогноз к концу месяца", "Month-end forecast"], ["Прогноз для текущего месяца · факт плюс средний дневной результат за", "This month’s forecast adds actual earnings to the average daily net over"], ["завершённых дней ×", "completed days ×"], ["оставшихся дней. Нужно от 7 дней истории и 3 дней с операциями в выбранной валюте. Сейчас таких дней", "remaining days. Requires at least 7 days of history and 3 days with transactions in the selected currency. Qualifying days so far"], [". Это оценка при сохранении темпа.", ". This estimate assumes the current pace continues."], ["Нажмите день с операциями для просмотра сделок. Календарь имеет собственный период и валюту.", "Select a transaction date to see deals. The calendar has its own date range and currency."], ["Воронка", "Funnel"], ["Площадки", "Platforms"], ["Специализации", "Specialties"], ["Календарь и прогноз", "Calendar and forecast"], ["Месяц", "Month"], ["Валюта календаря", "Calendar currency"], ["/ч", "/h"], ["/ч · разница сумм (факт − план)", "/h · difference (actual − planned)"], ["Этап", "Stage"], ["Собственные записи без копии объявления", "Your own notes without a copy of the listing"], ["Приостановить обновление", "Pause updates"], ["Обновление каждые 15 секунд", "Updates every 15 seconds"], ["AI и события", "AI and activity"], ["Nexus · Предпросмотр", "Nexus · Preview"], ["Текст", "Text"], ["AI-монитор", "AI monitor"], ["Пауза", "Paused"], ["Очередь разрешена", "Queue enabled"], ["Выбраны в профиле", "Selected in profile"], ["Последняя диагностика моделей", "Latest model diagnostics"], ["Медиана обработки", "Median processing time"], ["с", "s"], ["Появится после успешного выполнения AI-задач в 3.1.", "Available after the first successful AI tasks."], ["До 100 последних замеров, без ожидания очереди. Счётчики отражают сохранённые задачи.", "Up to 100 recent measurements, excluding queue time. Counts reflect saved tasks."], ["Лента событий", "Activity feed"], ["Событий пока нет.", "No events yet."], ["Результаты откликов", "Proposal outcomes"], ["отправлено", "sent"], ["Доля от всех первых отправок за период. Платёж учитывается независимо от статуса сделки.", "Share of first submissions during this period. Payments count regardless of deal stage."], ["За выбранный период отправок нет.", "No proposals were sent in this period."]]);
+const tr=new Map(labels.map(([ru,eng])=>en?[ru,eng]:[eng,ru]));
+const english91 = new Map(`Настройки сохранятся только до перезагрузки страницы.|Settings will be lost when the page reloads.
+Сайты|Websites
+Лендинги|Landing pages
+Автоматизация|Automation
+Боты|Bots
+Приложения|Apps
+API и интеграции|APIs and integrations
+Аналитика данных|Data analytics
+Дизайн|Design
+Другое|Other
+вне рейтинга|unranked
+Импорт|Import
+Целостность базы|Database integrity
+Ошибок при проверке нет|No errors found
+Локальные данные|Local data
+Профилей|Profiles
+Резервная копия|Backup
+Копий пока нет. Создайте копию в разделе «Восстановление».|No backups yet. Create one in Recovery.
+Проверьте базу в разделе восстановления|Check the database in Recovery
+Не удалось прочитать локальную базу|Could not read the local database
+Последняя резервная копия|Latest backup
+Целостность и схема проверены|Integrity and schema verified
+сделок в копии|deals in backup
+Ошибка проверки копии. Просмотрите журнал восстановления.|Backup verification failed. Check the recovery log.
+Генерация текста|Text generation
+Получен вектор|Vector received
+Получен непустой локальный ответ|Local model returned a response
+Проверьте службу на порту 11439, наличие модели и отключение облака Ollama.|Check that the service is running on port 11439, the model is installed and Ollama cloud features are off.
+Нет ответа локальной модели. Проверьте Ollama в AI-центре. Данные не отправлялись внешней модели.|No local model response. Check Ollama in the AI center. No data was sent to an external model.
+Часть ленты|Partial feed
+Проверить пропуск|Check for missing listings
+Не разработка|Outside development
+проверьте роль|check the role
+Нужна проверка специализации|Check the specialty
+контент или математика|content or math
+Смежная специализация|Related specialty
+Основная задача — маркетинг|Primarily a marketing task
+Проверить ограничения на автоматический захват или обход правил|Check restrictions on automated access and platform rules
+Проверить предоплату или бесплатное задание|Check for upfront fees or unpaid tasks
+Просят перейти во внешний чат|Request to move to an external chat
+Проверить условия задания|Check the task requirements
+Ограничение на ИИ или автоматические отклики|Restrictions on AI or automated proposals
+Возможна оплата со стороны исполнителя|Freelancer may be asked to pay
+Проверьте оплату тестового задания|Check whether the test task is paid
+Технология или тип разработки в заголовке|Technology or development type in title
+Низкая верхняя граница бюджета|Low budget ceiling
+Несколько продуктов|Multiple products
+уточните бюджет за каждый|confirm the budget for each
+Большой объём при бюджете до $250|Large scope for a budget of $250 or less
+уточните этапы и тип оплаты|confirm milestones and payment terms
+Запрос секретов или оплаты|Request for credentials or payment
+Сайт по образцу|Website based on a reference
+уточнить объём и права на материалы|check scope and content rights
+Бюджет ниже расчётного минимума|Budget below estimated minimum
+· поиск по заголовку. Get on Board · категория Programming.|· search by title. Get on Board · Programming category.
+Выше|Move up
+Ниже|Move down
+Ответили|Replied
+Выиграно и оплачено|Won and paid
+Динамика и источники|Activity and sources
+Ошибки|Errors
+Проверка ещё не запускалась|No checks run yet
+ещё не было|Never
+Обновить Jobicy|Refresh Jobicy
+Обновить Himalayas|Refresh Himalayas
+Нет записей. Проверьте фильтры или|No listings found. Check your filters or
+Скрыть|Hide
+Первые 20|Show top 20
+Возобновить обновление|Resume updates
+Обновление недоступно. Сохранён предыдущий снимок.|Could not refresh. Showing the previous snapshot.
+На паузе|Paused
+Обновлено|Updated
+Загрузка…|Loading…
+Демонстрация|Demo
+проект|project
+контракт|contract
+без даты|No date
+Telegram-бот для записи клиентов|Telegram booking bot
+Python, Telegram, календарь|Python, Telegram, calendar
+Европа|Europe
+Автоматизация продаж в n8n|Sales automation with n8n
+Ставка не указана|Rate not specified
+Уточнить ставку|Confirm the rate
+Лендинг для дизайн-студии|Landing page for a design studio
+Проверить регион|Check location
+включён|On
+выключен|Off
+регион не указан|Location not specified
+Сложность|Complexity
+Средняя|Medium
+Низкая|Low
+Высокая|High
+оценивать по этапам|Estimate each milestone separately
+Если это цена за проект|If this is a fixed project fee
+до вычетов|before deductions
+До вычетов|Before deductions
+Доходность|Earnings estimate
+уточните бюджет и валюту|confirm the budget and currency
+уточните объём и единицу оплаты|confirm scope and billing units
+Ставка до вычетов|Gross rate
+уточните оплачиваемые часы|confirm billable hours
+нужны часы по этапам|estimate hours per milestone
+ИИ|AI
+компоненты и тесты|components and tests
+прототип и тесты. Вручную проверьте архитектуру, права и данные|Prototype and tests. Review architecture, permissions and data manually.
+воспроизвести сбой и подготовить регрессионный тест. Проверьте доступы и возможность отката|Reproduce the issue and write a regression test. Check access and rollback options.
+схема и тестовые события. Вручную проверьте доступы, повторы и сбои|Workflow design and test events. Check access, duplicates and failure handling manually.
+вёрстка и тесты. Вручную проверьте мобильный вид и формы|Layout and tests. Check mobile layouts and forms manually.
+компоненты и тесты. Вручную проверьте интеграцию и приёмку|Components and tests. Verify integration and acceptance criteria manually.
+адаптивный сайт, портфолио и интерактивные страницы|responsive website, portfolio and interactive pages
+Google Sheets, Forms и Apps Script|Google Sheets, Forms and Apps Script
+заявки и квалификация лидов|client intake and lead qualification
+Telegram, RSS и согласование публикаций|Telegram, RSS and editorial approval
+Оплата указана за час или за весь проект?|Is the budget hourly or for the entire project?
+Сколько страниц и правок включено в одну оплату?|How many pages and revisions does each payment cover?
+Какая система ведёт доступные слоты и отмены?|Which system manages availability and cancellations?
+Какие способы оплаты и доставки нужны на старте?|Which payment and delivery methods are needed at launch?
+Какой один сценарий нужен для сдачи первого этапа?|Which workflow must work by the first milestone?
+Какие материалы и критерии приёмки уже есть?|What materials and acceptance criteria are available?
+Что должно пройти проверку перед сдачей?|What needs to be verified before delivery?
+по совпадению с профилем|profile match
+до 2 ч с публикации|posted within 2 hours
+старше 12 ч|over 12 hours old
+мало деталей|few details
+оплата за единицу|per-unit pricing
+нужны этапы|milestones needed
+нет сопоставимой цены|no comparable price
+широкий бюджет|wide budget range
+фиксированный бюджет|fixed budget
+ставка может быть ниже цели|rate may fall below target
+Нажмите «Сохранить», чтобы применить оценку|Select Save to apply your rating
+Нет совпадений. Сбросьте фильтры|No matches. Clear your filters
+Точечное исправление в заголовке|Small fix mentioned in title
+Пример|Example
+Оценка из 100|Score out of 100
+Без оценки|Not rated
+В очереди|Queued
+В работе|In progress
+Переговоры|Negotiation
+Оценка Nexus|Nexus assessment
+Уточнить|Clarify
+сохранено|saved`.split('\n').map(row=>row.split('|')));
+function englishText91(s){
+ const part=x=>{
+   const k=x.trim().replace(/\s+/g,' ');
+   const exact=english91.get(k)||tr.get(k);
+   if(exact)return x.replace(x.trim(),()=>exact);
+   const m=k.match(/^(.+?) (\d+)(.*)$/);
+   if(m && tr.has(m[1]))return tr.get(m[1])+' '+m[2]+m[3];
+   return x.replace(/^Этап сделки /,'Deal stage for #').replace(/^Итог ([A-Z]{3})$/,'Net $1').replace(/^(\d+) измерений$/,'$1 dimensions').replace(/^По вашим оценкам /,'Based on your ratings ')
+    .replace(/^(\d+) из (\d+)$/,'$1 of $2')
+    .replace(/^(\d+) отправлено$/,'$1 sent')
+    .replace(/^ориентир (.+) ч$/,'estimated $1 h')
+    .replace(/^([+-]\d+) до ограничения$/,'$1 before cap')
+    .replace(/^есть пример /,'portfolio example: ')
+    .replace(/^Оценка — /,'Rating — ')
+    .replace(/^при (.+)% и (.+) затрат до налогов$/,'with a $1% fee and $2 in expenses, before tax')
+    .replace(/^сверх стоимости времени по цели /,'above target earnings for time spent ')
+    .replace(/^может быть ниже цели /,'may fall below target ')
+    .replace(/^не ниже цели /,'meets or exceeds target ')
+    .replace(/^ниже цели /,'below target ')
+    .replace(/ЕЦБ /g,'ECB ').replace(/\/ч/g,'/h')
+    .replace(/^(\d+) ч$/,'$1 h').replace(/^публикаций /,'listings ').replace(/^отправок /,'submissions ');
+ };
+ if(!/[а-яё]/i.test(s))return s;
+ const k=s.trim().replace(/\s+/g,' ');
+ if(english91.has(k)||tr.has(k))return part(s);
+ if(k.startsWith('Прогноз для текущего месяца')){
+   const n=k.match(/\d+/g);
+   if(n?.length===5)return 'Month-end forecast = earnings so far + daily average over '+n[0]+' completed days × '+n[1]+' remaining days. Requires at least 7 days of history and 3 days with transactions in the selected currency. Qualifying days so far: '+n[4]+'. Assumes the current pace continues.';
+ }
+ if(k.startsWith('Оценка — '))return 'Rating — '+part(k.slice('Оценка — '.length));
+ return s.split(/(\s*·\s*)/).map(x=>{const v=part(x);return v===x&&x.includes(', ')?x.split(', ').map(part).join(', '):v}).join('');
+}
+
+const translate=s=>tr.get(s)||s;
+const icons=['M3 3h18v7H3z M3 14h8v7H3z M15 14h6v7h-6z','M3 20V9h4v11z M10 20V4h4v16z M17 20V12h4v8z','M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M4 21a8 7 0 0 1 16 0','M4 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M1 20a7 6 0 0 1 14 0 M16 5q7 3 0 6 M17 14q5 1 5 6','M3 6h18v15H3z M8 6V3h8v3 M3 12h18 M11 11h2v3h-2z','M3 3v18h18 M6 15l5-6 4 3 6-8','M10 14l4-4 M8 10l-3 3a4 4 0 0 0 6 6l3-3 M16 14l3-3a4 4 0 0 0-6-6l-3 3','M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z','M3 5h18v15H3z M3 10h18 M6 16h5','M12 2l9 4v6q-1 7-9 10-8-3-9-10V6z M8 12l3 3 5-6'];
+icons.push('M3 20V4 M3 20H21 M6 15L11 10L14 13L21 5 M15 5H21V11');
+const neonIcons=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z', 'M3 7h18v14H3z M8 7V4h8v3 M3 12q9 4 18 0 M12 12v4', 'M5 3h14v18l-7-5-7 5z', 'M14 3H4v18h16v-9 M10 14l1-4 8-8 3 3-8 8z', 'M3 4h18v16H3z M9 4v16 M15 4v16 M5 8h2 M11 8h2 M17 8h2', 'M4 6h6m4 0h6 M4 12h2m4 0h10 M4 18h10m4 0h2 M10 4h4v4h-4z M6 10h4v4H6z M14 16h4v4h-4z', 'M3 6h7l2 3h9v12H3z', 'M4 20V11 M10 20V4 M16 20V8 M22 20V2', 'M20 8V5H4v15h17V9H4 M21 12h-6v5h6 M18 14.5h.1', 'M6 18L18 6 M7 5a2 2 0 1 0 .1 0 M17 15a2 2 0 1 0 .1 0', 'M8 4v5 M16 4v5 M5 9h14v3a7 7 0 0 1-14 0z M12 19v3', 'M5 5h14v14H5z M9 9h6v6H9z M9 2v3 M15 2v3 M9 19v3 M15 19v3 M2 9h3 M2 15h3 M19 9h3 M19 15h3', 'M4 6h6m4 0h6 M4 12h2m4 0h10 M4 18h10m4 0h2 M10 4h4v4h-4z M6 10h4v4H6z M14 16h4v4h-4z', 'M3 5h18v14H3z M3 9h18 M6 7h.1 M9 7h.1'];
+const studioIndex=all('nav a').findIndex(a=>a.getAttribute('href')==='/studio')
+if(studioIndex>=0)neonIcons.splice(studioIndex,0,'M3 4h18v16H3z M3 9h18 M10 9v11')
+all('nav a').forEach((a,i)=>a.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+neonIcons[i]+'"/></svg>'));
+all('option').forEach(o=>{if(!o.hasAttribute('value'))o.value=o.value});
+const original=new WeakMap(),attr91=new WeakMap();
+function localize(){
+document.documentElement.lang=en?'en':'ru';
+tr.clear();for(const [ru,eng] of labels)tr.set(en?ru:eng,en?eng:ru);
+const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+while(walker.nextNode()){
+ const n=walker.currentNode, s=n.data.trim();
+ if(!s||n.parentElement.closest('textarea,script,noscript,style,pre,blockquote,.title,.text,output,code,[data-raw]'))continue;
+ const old=n.data;
+ const fresh=en?(s==='Без оценки'&&n.parentElement.matches('option')?'Not rated':englishText91(old)):old;
+ if(fresh!==old&&!/[а-яё]/i.test(fresh)){n.data=fresh;original.set(n,old);continue}
+ if(en&&n.parentElement.matches('section,article,p,h2,h3,footer,main,small,label,legend')&&!n.parentElement.closest('#deep-review')){
+ n.data=n.data.replace(/Лимит внешнего AI · \$0/g,'External AI limit · $0').replace(/^Расход (?=[A-Z]{3})/,'Expense ').replace(/^Поступление (?=[A-Z]{3})/,'Receipt ').replace('Поступление ','Receipt ').replace('Расход ','Expense ').replace('Смысловой поиск · в индексе','Semantic search · indexed').replace('Анализ до трёх новых Jobicy за проход','Analyze up to three new Jobicy listings per run').replace('Успех ','Last success ').replace('можно с ','available from ').replace('Подходящие без решения','Awaiting review').replace('Записей ','Listings ').replace('· возможностей','· opportunities').replace('Всего разборов','Total analyses').replace('Доля ответов','Response rate');
+ }
+ if(tr.has(s))n.data=n.data.replace(s,tr.get(s));
+ else if(en&&n.parentElement.matches('h2,.muted,.line small,.line div,.tag,footer,.pipeline a,main>p,.big')){
+ n.data=n.data.replace('Смысловой поиск · в индексе','Semantic search · indexed').replace('Подходящие без решения','Awaiting review').replace(/записей · страница/g,'listings · page').replace(/(\d+) из /g,'$1 of ').replace('Уточнить географию','Check location').replace('Нет подтверждённого совпадения','No verified match').replace('Нет расчёта проекта','No project estimate').replace('Только США','US only').replace('Навыки ·','Skills ·').replace('В тексте','Evidence').replace('По смыслу ·','Semantic ·').replace('Локальный режим','Local mode').replace('отправка только вручную','manual sending only').replace('активных','active');
+ if(n.parentElement.matches('.tag,.line small'))n.data=n.data.split(' · ').map(x=>translate(x)).join(' · ');
+ }
+ if(!tr.has(s)&&n.parentElement.matches('p,small,section,span,strong,summary,legend,.muted,.tag,footer,h2,a:not(.title),li,div:not(.title)'))n.data=fragments(n.data);
+ if(en&&/[а-яё]/i.test(n.data))n.data=englishText91(n.data);
+ if(old!==n.data&&!original.has(n))original.set(n,old);
+}
+for(const attr of ['placeholder','aria-label','title','data-title'])all('['+attr+']').forEach(x=>{
+ if(!attr91.has(x))attr91.set(x,{});
+ const attrs=attr91.get(x),v=attrs[attr]??=x.getAttribute(attr);
+ x.setAttribute(attr,en?englishText91(v):translate(v));
+});
+document.title=translate(document.title);
+all('[lang]:not(html):not([data-raw])').forEach(x=>{if(!x.matches('textarea,blockquote,.text'))x.lang=document.documentElement.lang});
+$('#language').textContent=en?'RU':'EN';
+}
+const up=document.createElement('button');
+up.type='button';up.textContent='↑';up.title='Back to top';up.setAttribute('aria-label',up.title);
+up.style.cssText='position:fixed;bottom:22px;right:18px;z-index:12;border-radius:50%;width:44px;height:44px;padding:0;font-size:22px';
+document.body.append(up);
+const updateUp=()=>up.hidden=window.scrollY<600;
+updateUp();window.addEventListener('scroll',updateUp,{passive:true});
+up.onclick=()=>{window.scrollTo({top:0,behavior:'instant'});const h=$('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}};
+localize();
+new MutationObserver(changes=>{
+ if(!en)return;
+ function update(n){
+  if(!n.isConnected||!n.parentElement||n.parentElement.closest('textarea,script,style,noscript,pre,blockquote,.title,.text,code,[data-raw]'))return;
+  const v=n.data,t=englishText91(v);
+  if(v!==t){original.set(n,v);n.data=t}
+ }
+ for(const c of changes)for(const el of c.addedNodes){
+   if(el.nodeType===3)update(el);
+   else if(el.nodeType===1){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(w.nextNode())update(w.currentNode)}
+ }
+}).observe(document.body,{childList:true,subtree:true});
+document.dispatchEvent(new Event('nx-language'));$('#language').onclick=()=>{
+ en=!en;set('nx-lang',en?'en':'ru');
+ const nodes=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ while(nodes.nextNode()){const n=nodes.currentNode;if(original.has(n))n.data=original.get(n)}
+ localize();paint();document.dispatchEvent(new Event('nx-language'));
+};
+const theme=$('#theme');
+function paint(){theme.textContent=document.documentElement.dataset.theme==='dark'?(en?'☀ Light':'☀ Светлая'):(en?'◐ Dark':'◐ Тёмная')}
+paint();theme.onclick=()=>{const d=document.documentElement.dataset;d.theme=d.theme==='dark'?'light':'dark';set('nx-theme',d.theme);paint()};
+const chart=document.getElementById('currencyView');
+if(chart){
+ const draw=()=>{
+ const option=chart.selectedOptions[0],values=['income','cost','net'].map(k=>Number(option.dataset[k]));
+ const max=Math.max(...values.map(Math.abs),1);
+ all('.chart div').forEach((el,i)=>{
+ el.querySelector('i').style.width=Math.abs(values[i])*100/max+'%';
+ el.querySelector('i').className=values[i]<0||i===1?'loss':'gain';
+ el.querySelector('span').textContent=values[i].toLocaleString(en?'en-US':'ru-RU',{minimumFractionDigits:2})+' '+option.value;
+ });
+ };
+ chart.onchange=draw;draw();
+}
+const busy=$('#busy'),notice=$('#notice');
+let locked=false;
+document.addEventListener('submit',e=>{
+ if(e.defaultPrevented)return;
+ if(locked){e.preventDefault();return}
+ locked=true;busy.hidden=false;
+ const started=Date.now();
+ const tick=setInterval(()=>{
+ if(!locked){clearInterval(tick);return}
+ busy.querySelector('span').textContent=(e.submitter?.textContent.trim()||(en?'Working':'Обработка'))+'… '+Math.floor((Date.now()-started)/1000)+(en?' s':' с');
+ },1000);
+ busy.querySelector('span').textContent=(e.submitter?.textContent.trim()||(en?'Working':'Обработка'))+'…';
+ e.target.setAttribute('aria-busy','true');
+ if(e.submitter)e.submitter.style.opacity='.55';
+ try{sessionStorage.setItem('nx-running',JSON.stringify([Date.now(),e.submitter?.value||'']))}catch{}
+});
+window.addEventListener('pageshow',e=>{
+ busy.hidden=true;locked=false;
+ if(e.persisted){all('form[aria-busy]').forEach(f=>{f.removeAttribute('aria-busy');f.querySelectorAll('button').forEach(b=>b.style.opacity='')});return}
+ try{
+ const [at,action]=JSON.parse(sessionStorage.getItem('nx-running')||'[]');sessionStorage.removeItem('nx-running');
+ if(at&&Date.now()-Number(at)<600000){
+ const issue=$('[role=alert]');
+ notice.textContent=issue?(en?'Review the message on this page':'Проверьте сообщение на странице'):(en?'Response received':'Ответ получен');
+ if(!issue&&performance.getEntriesByType('navigation')[0]?.redirectCount>0){
+ if(['profile','schedule_deal','estimate','stage','client','example','rename_client','Версия','Поступление','Расход','log_time','stop_timer','lead','Заметка','backup'].includes(action))notice.textContent=en?'Saved':'Сохранено';
+ if(['probe','analysis','index'].includes(action))notice.textContent=en?'Queued · check status in Local AI':'В очереди · статус в Локальный AI';
+}
+notice.hidden=false;notice.onclick=()=>notice.hidden=true;
+ if(issue){issue.tabIndex=-1;issue.focus();notice.onclick=()=>{notice.hidden=true;issue.scrollIntoView({block:'center'})}}
+ setTimeout(()=>notice.hidden=true,issue?8000:3500)
+ }
+ }catch{}
+});
+})();
+</script>

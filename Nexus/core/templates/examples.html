@@ -1,0 +1,19 @@
+{% if editor %}
+<form method="post" action="/portfolio">{% csrf_token %}
+<input type="hidden" name="key" value="{{card.key}}">
+<div class="cols">
+<label>Project name<input name="title" required maxlength="100" value="{{card.title}}"></label>
+<label>Skills and tools · comma separated<input name="tags" required maxlength="220" value="{{card.tags}}" placeholder="Telegram, Python, CRM"></label>
+<label>Public HTTPS link · optional<input type="url" name="link" maxlength="300" value="{{card.link}}"></label>
+<label>Your contribution in English · client-facing<textarea name="note" required maxlength="320" placeholder="I connected a Telegram intake form to a CRM and added duplicate checks.">{{card.note}}</textarea></label>
+</div>
+<label><input type="checkbox" name="approved" {% if card.approved %}checked{% endif %}> I confirm this work is mine to share and approve it for draft suggestions.</label>
+<button name="action" value="example">Save example</button>
+{% if card.key %}<button name="action" value="remove_example" formnovalidate onclick="return confirm(document.documentElement.lang==='en'?'Remove this example?':'Удалить этот пример?')">Remove</button>{% endif %}
+</form>
+{% elif choices %}
+<div class="samples"><h4>Relevant work · choose one example</h4>
+<p>Check the platform’s link rules. Only insert public links you are allowed to share.</p>
+{% for card in choices %}<p><strong>{{card.title}}</strong> · Matched {{card.why}}<br>{{card.note}}<br>{{card.link}}
+<button type="button" data-example="Related work — {{card.title}}. {{card.note}} {{card.link}}" onclick="const box=this.closest('.samples'),t=box.parentElement.querySelector('textarea');t.value=t.value.trimEnd()+'&#92;n&#92;n'+this.dataset.example.trim();box.querySelectorAll('button').forEach(b=>b.disabled=true);this.textContent='Added to draft';t.focus()">Add to draft</button></p>{% endfor %}</div>
+{% endif %}

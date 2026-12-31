@@ -1,0 +1,35 @@
+<script>
+(()=>{
+ const host=document.getElementById('widgets31'), list=document.getElementById('widgetList');
+ const original=Array.from(host.children).filter(x=>x.dataset.module),key='nexus-31-layout';
+ const defaults=()=>original.map(x=>x.dataset.module);
+ let order=defaults(),hidden=[];
+ try{
+  let pref=JSON.parse(localStorage.getItem(key));
+  if(Array.isArray(pref?.order)&&Array.isArray(pref.hidden)){
+   order=[...new Set([...pref.order.filter(k=>order.includes(k)),...order])];
+   hidden=pref.hidden.filter(k=>order.includes(k))
+  }
+ }catch{}
+ function render(save){
+  list.replaceChildren();
+  order.forEach((id,i)=>{
+   const node=original.find(n=>n.dataset.module===id);
+   host.appendChild(node);node.hidden=hidden.includes(id);
+   let row=document.createElement('div'),label=document.createElement('label'),box=document.createElement('input');
+   row.className='row';box.type='checkbox';box.checked=!node.hidden;
+   box.onchange=()=>{hidden=box.checked?hidden.filter(k=>k!==id):hidden.concat(id);render(true)};
+   label.append(box,' '+node.dataset.title);row.append(label);
+   for(let shift of [-1,1]){
+    let target=i+shift,b=document.createElement('button');b.type='button';b.textContent=shift<0?'Выше':'Ниже';b.disabled=target<0||target>=order.length;
+    b.onclick=()=>{[order[i],order[target]]=[order[target],order[i]];render(true)};row.append(b)
+   }
+   list.append(row)
+  });
+  if(save)try{localStorage.setItem(key,JSON.stringify({order,hidden}))}catch{list.append('Настройки сохранятся только до перезагрузки страницы.')}
+ }
+ document.getElementById('reset31').onclick=()=>{order=defaults();hidden=[];render(true)};
+ document.addEventListener("nx-language",()=>render(false));
+ render(false)
+})();
+</script>
